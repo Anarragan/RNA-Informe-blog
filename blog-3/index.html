@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111d35">
   <title>Series de tiempo, imagenes y recomendacion</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="../blog-2/assets/css/base.css">
   <link rel="stylesheet" href="../blog-2/assets/css/hero.css">
   <link rel="stylesheet" href="../blog-2/assets/css/layout.css">
+  <link rel="stylesheet" href="../blog-2/assets/css/components.css">
+  <link rel="stylesheet" href="../blog-2/assets/css/charts.css">
+  <link rel="stylesheet" href="../blog-2/assets/css/report.css">
   <link rel="stylesheet" href="../blog-2/assets/css/responsive.css">
+  <link rel="stylesheet" href="../blog-2/assets/css/print.css">
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
@@ -155,75 +162,87 @@
     corresponda, sin volver a desarrollarlos.
   </p>
 
-  <h3 id="neurona">2.1 Neurona artificial y funciones de activación</h3>
+  <h3 id="neurona">2.1 Neurona artificial</h3>
+  <p>Una neurona combina sus entradas linealmente y aplica una función no lineal:</p>
+  <div class="formula-box"><div class="formula-label">Neurona artificial</div><div class="math">\[a=\mathbf{w}^{\top}\mathbf{x}+b,\qquad h=\phi(a)\]</div></div>
   <p>
-    Una neurona transforma sus entradas mediante una combinación lineal y
-    una función de activación:
-  </p>
-  <p><code>z = wᵀx + b, a = φ(z)</code></p>
-  <p>
-    ReLU, <code>φ(z) = max(0, z)</code>, conserva valores positivos y anula
-    los negativos. Tanh, <code>φ(z) = tanh(z)</code>, produce valores entre
-    −1 y 1; la sigmoide,
-    <code>σ(z) = 1 / (1 + e⁻ᶻ)</code>, produce valores entre 0 y 1.
-    En una GRU, la sigmoide controla las compuertas y tanh transforma el
-    estado candidato.
+    donde \(\mathbf{x}\) son las entradas, \(\mathbf{w}\) los pesos, \(b\) el
+    sesgo y \(\phi\) la función de activación. Una capa aplica muchas neuronas
+    en paralelo: \(\mathbf{h}=\phi(W\mathbf{x}+\mathbf{b})\).
   </p>
 
-  <h3 id="backpropagation">2.2 Backpropagation</h3>
+  <h3 id="activaciones">2.2 Funciones de activación utilizadas</h3>
+  <div class="table-wrap"><table><caption>Funciones de activación, derivadas y uso.</caption>
+    <thead><tr><th>Función</th><th>Fórmula</th><th>Derivada</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td>ReLU</td><td>\(\max(0,a)\)</td><td>\(1\) si \(a&gt;0\); \(0\) en otro caso</td><td>Capas ocultas densas</td></tr>
+      <tr><td>Sigmoide</td><td>\(\sigma(a)=\dfrac{1}{1+e^{-a}}\)</td><td>\(\sigma(a)\,(1-\sigma(a))\)</td><td>Compuertas de la GRU</td></tr>
+      <tr><td>Tanh</td><td>\(\tanh(a)=\dfrac{e^{a}-e^{-a}}{e^{a}+e^{-a}}\)</td><td>\(1-\tanh^2(a)\)</td><td>Estado candidato de la GRU</td></tr>
+      <tr><td>Identidad</td><td>\(a\)</td><td>\(1\)</td><td>Capa de salida (regresión)</td></tr>
+    </tbody>
+  </table></div>
   <p>
-    La retropropagación calcula cómo cambia la pérdida con respecto a los
-    parámetros, aplicando la regla de la cadena desde la salida hacia las
-    capas anteriores. Para una capa <code>l</code>:
-  </p>
-  <p><code>δ⁽ˡ⁾ = ((W⁽ˡ⁺¹⁾)ᵀ δ⁽ˡ⁺¹⁾) ⊙ φ′(z⁽ˡ⁾)</code></p>
-  <p>
-    El gradiente de sus pesos es
-    <code>∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾(a⁽ˡ⁻¹⁾)ᵀ</code>. En redes recurrentes, este
-    cálculo se extiende a través de los pasos temporales y se conoce como
-    backpropagation through time (BPTT).
-  </p>
-
-  <h3 id="optimizadores">2.3 Optimizadores: Adam y AdamW</h3>
-  <p>
-    Adam mantiene promedios móviles del gradiente <code>gₜ</code> y de su
-    cuadrado, con coeficientes <code>β₁</code> y <code>β₂</code>:
-  </p>
-  <p><code>mₜ = β₁mₜ₋₁ + (1 − β₁)gₜ</code></p>
-  <p><code>vₜ = β₂vₜ₋₁ + (1 − β₂)gₜ²</code></p>
-  <p>
-    Corrige el sesgo inicial y actualiza los parámetros así:
-  </p>
-  <p><code>m̂ₜ = mₜ / (1 − β₁ᵗ), v̂ₜ = vₜ / (1 − β₂ᵗ)</code></p>
-  <p><code>θₜ = θₜ₋₁ − η · m̂ₜ / (√v̂ₜ + ε)</code></p>
-  <p>
-    AdamW separa el decaimiento de pesos de la estimación adaptativa del
-    gradiente:
-  </p>
-  <p>
-    <code>θₜ = θₜ₋₁ − η · (m̂ₜ / (√v̂ₜ + ε) + λθₜ₋₁)</code>
-  </p>
-  <p>
-    En Adam con regularización L2, el término de penalización se incorpora
-    al gradiente. En AdamW, el weight decay se aplica por separado; esa es
-    la diferencia entre ambos.
+    [Pendiente: los Módulos 2 y 3 deben agregar a esta tabla las funciones
+    de activación que usen y que no estén aquí, por ejemplo softmax.]
   </p>
 
-  <h3 id="regularizacion">2.4 Regularización</h3>
+  <h3 id="backpropagation">2.3 Backpropagation</h3>
+  <p>Dada una pérdida \(\mathcal{L}\), el gradiente se propaga desde la salida hacia atrás con la regla de la cadena:</p>
+  <div class="formula-box"><div class="formula-label">Regla de la cadena por capas</div>
+    <div class="math">\[\boldsymbol{\delta}^{(L)}=\frac{\partial\mathcal{L}}{\partial\mathbf{a}^{(L)}},\qquad \boldsymbol{\delta}^{(l)}=\big(W^{(l+1)}\big)^{\top}\boldsymbol{\delta}^{(l+1)}\odot\phi'\big(\mathbf{a}^{(l)}\big),\qquad \frac{\partial\mathcal{L}}{\partial W^{(l)}}=\boldsymbol{\delta}^{(l)}\big(\mathbf{h}^{(l-1)}\big)^{\top}\]</div>
+  </div>
   <p>
-    La regularización ayuda a limitar el sobreajuste. Dropout desactiva
-    aleatoriamente algunas activaciones durante el entrenamiento; con
-    dropout invertido, una activación <code>h</code> se transforma en
-    <code>h̃ = (m ⊙ h) / (1 − p)</code>, donde
-    <code>mᵢ ∼ Bernoulli(1 − p)</code>.
+    En las redes recurrentes se usa backpropagation en el tiempo (BPTT): la
+    red se desenrolla sobre los pasos de la secuencia y los gradientes se
+    suman en el tiempo. PyTorch lo calcula con autograd.
+  </p>
+
+  <h3 id="optimizadores">2.4 Optimizador: Adam y AdamW</h3>
+  <p>Con gradiente \(g_t\) y tasa de aprendizaje \(\eta\):</p>
+  <div class="formula-box"><div class="formula-label">Momentos y corrección de sesgo</div>
+    <div class="math">\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\]</div>
+    <div class="math">\[\hat m_t=\frac{m_t}{1-\beta_1^{t}},\qquad \hat v_t=\frac{v_t}{1-\beta_2^{t}}\]</div>
+  </div>
+  <div class="formula-box"><div class="formula-label">Actualización</div>
+    <div class="math">\[\text{Adam: } g_t=\nabla\mathcal{L}+\lambda\theta_{t-1},\qquad \theta_t=\theta_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\]</div>
+    <div class="math">\[\text{AdamW: }\theta_t=\theta_{t-1}-\eta\left(\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}+\lambda\theta_{t-1}\right)\]</div>
+  </div>
+  <p>
+    Ambos métodos encogen un poco los pesos (\(\lambda\)) para evitar que
+    el modelo memorice los datos. Adam mezcla ese freno dentro del paso
+    adaptativo, por lo que se debilita en los parámetros con gradientes
+    grandes; AdamW lo aplica por separado y conserva su efecto. En el
+    Módulo 1 se evaluaron ambos optimizadores para ver cuál funcionaba mejor
+    en este caso.
+  </p>
+
+  <h3 id="regularizacion">2.5 Regularización</h3>
+  <p><strong>Decaimiento de pesos.</strong> Agrega a la pérdida un castigo proporcional al tamaño de los pesos, lo que los encoge hacia cero en cada paso:</p>
+  <div class="formula-box"><div class="formula-label">Decaimiento de pesos</div>
+    <div class="math">\[\mathcal{L}_{\text{reg}}=\mathcal{L}+\frac{\lambda}{2}\lVert\theta\rVert^2,\qquad \theta\leftarrow\theta-\eta\,(\nabla\mathcal{L}+\lambda\theta)\]</div>
+  </div>
+  <p><strong>Dropout.</strong> Durante el entrenamiento apaga al azar una fracción \(p\) de las neuronas:</p>
+  <div class="formula-box"><div class="formula-label">Dropout invertido</div>
+    <div class="math">\[\tilde{\mathbf{h}}=\frac{\mathbf{r}\odot\mathbf{h}}{1-p},\qquad r_i\sim\text{Bernoulli}(1-p)\]</div>
+  </div>
+  <p>
+    Dividir entre \(1-p\) mantiene el mismo valor promedio de salida, así que
+    en predicción se usan todas las neuronas sin cambios.
+  </p>
+  <p><strong>Parada temprana.</strong> Guarda el modelo de la época con menor error de validación y detiene el entrenamiento si ese error no mejora durante \(P\) épocas seguidas:</p>
+  <div class="formula-box"><div class="formula-label">Época seleccionada</div>
+    <div class="math">\[e^{*}=\arg\min_{e}\,\mathcal{L}_{\text{val}}(e)\]</div>
+  </div>
+  <p>
+    <strong>Embeddings.</strong> En el modelo global, cada ruta se representa
+    con un vector aprendido de baja dimensión, \(\mathbf{e}_r=E[r]\), en lugar
+    de una codificación one-hot. Así se reducen los parámetros y las rutas con
+    comportamiento parecido pueden compartir información, lo que favorece la
+    generalización.
   </p>
   <p>
-    La penalización L2 añade
-    <code>(λ/2)‖θ‖²</code> a la función de pérdida. La parada temprana
-    detiene el entrenamiento cuando la métrica de validación deja de mejorar.
-    Los embeddings de baja dimensión representan categorías con vectores
-    aprendidos más compactos que una codificación one-hot; esto reduce la
-    cantidad de parámetros y puede favorecer la generalización.
+    [Pendiente: los Módulos 2 y 3 deben agregar aquí cualquier otro
+    optimizador o técnica de regularización que usen.]
   </p>
 </section>
 
@@ -232,61 +251,237 @@
   <h2>Pronóstico de demanda de pasajeros</h2>
 
   <h3 id="m1-entendimiento">3.1 Entendimiento y caso de uso</h3>
-  <p>[Quién usa el pronóstico, para qué decisión, en qué momento <code>t</code> se emite y con qué horizonte (<code>t+1</code> a <code>t+30</code>).]</p>
-  <p>[Regla de los 30 días: solo se usa información conocida en <code>t</code>.]</p>
-  <p>[Datos: fuente, periodo cubierto y por qué se excluye 2024.]</p>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 1.</strong> Resumen del conjunto de datos.</figcaption><p>[Tabla 1]</p></figure>
+  <p>
+    Se quiere responder a la pregunta: <strong>¿cuántas personas viajarán en cada
+    ruta durante los próximos 30 días?</strong>. Con esa respuesta la empresa
+    transportadora decide cuántos vehículos poner a disposición y con
+    cuántos conductores.
+  </p>
+  <p>
+    El pronóstico se emite en un día <code>t</code> y cubre los días
+    <code>t+1</code> a <code>t+30</code>. Solo puede usar información
+    disponible en <code>t</code>; por eso toda variable que entre a los
+    modelos debe conocerse al menos 30 días antes.
+  </p>
+  <p>
+    <strong>Datos.</strong> [Fuente del conjunto de datos.] Se usa el
+    periodo 2021–2023. Los registros de 2024 se excluyen porque están casi
+    vacíos: mientras en 2023 reportan entre 49 y 51 terminales por mes, en
+    2024 enero no tiene registros, de febrero a octubre reportan entre 1 y 3
+    terminales y diciembre suma solo el 1,8 % de los pasajeros de diciembre
+    de 2023. Incluirlos le enseñaría al modelo una caída de demanda que no
+    ocurrió.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 1. Resumen del conjunto de datos.</caption>
+        <thead><tr><th>Aspecto</th><th>Datos originales</th><th>Base final</th></tr></thead>
+        <tbody>
+          <tr><td>Periodo</td><td>2021–2023</td><td>2021–2023 (1.095 días)</td></tr>
+          <tr><td>Registros</td><td>34.285.476 (27.392.028 de tipo ORIGEN)</td><td>236.520 (216 rutas × 1.095 días)</td></tr>
+          <tr><td>Variables</td><td>10</td><td>22 (incluye las exógenas)</td></tr>
+          <tr><td>Rutas origen–destino</td><td>1.861</td><td>216 (108 pares, ambos sentidos)</td></tr>
+        </tbody>
+      </table></div>
 
   <h3 id="m1-series">3.2 Construcción de las series</h3>
-  <p>[Variable objetivo, agregación, selección de rutas, tratamiento de faltantes y atípicos.]</p>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 2.</strong> Calidad de los datos.</figcaption><p>[Tabla 2: tomar la del README]</p></figure>
-  <figure class="figure-placeholder"><p>[Figura 1]</p><figcaption><strong>Figura 1.</strong> Series de demanda de las rutas.</figcaption></figure>
+  <p>
+    <strong>Variable objetivo.</strong> <code>y(r, d)</code> es el número
+    de pasajeros que abordan en la terminal de origen, en la ruta
+    <code>r</code>, el día <code>d</code>. Los registros se agrupan para
+    dejar un valor por ruta y día. Cada sentido de un par es una ruta
+    distinta; los pasajeros en tránsito se analizan aparte.
+  </p>
+  <p>
+    <strong>Selección de rutas.</strong> Se conservan las rutas con registro
+    en al menos el 90 % de los días, en ambos sentidos. La cobertura se mide
+    solo en el periodo de entrenamiento (2021–2022), porque el día de la
+    decisión no se conoce lo que pasará después; si una ruta se deteriora
+    más adelante, esos días quedan como faltantes.
+  </p>
+  <p>
+    <strong>Faltantes.</strong> Los días sin registro o con cero pasajeros se
+    tratan como faltantes, no como demanda cero: que no haya viajes
+    registrados no significa que no haya demanda. Para las entradas del
+    modelo se imputan con la mediana de hasta cuatro días anteriores del
+    mismo día de la semana; nunca se usan como objetivo de entrenamiento ni
+    de evaluación.
+  </p>
+  <p>
+    <strong>Atípicos.</strong> Se detectan con el puntaje z robusto (mediana
+    y MAD, umbral 3,5) frente a hasta ocho días anteriores del mismo día de
+    la semana. Se marcan, pero conservan su valor original.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 2. Calidad de los datos.</caption>
+        <thead><tr><th>Indicador</th><th>Cantidad</th></tr></thead>
+        <tbody>
+          <tr><td>Filas de origen (todas las rutas)</td><td>27.392.028</td></tr>
+          <tr><td>Filas inválidas</td><td>0</td></tr>
+          <tr><td>Filas con cero pasajeros</td><td>3.557.597</td></tr>
+          <tr><td>Días faltantes en la base final</td><td>8.273</td></tr>
+          <tr><td>Valores atípicos detectados</td><td>21.717</td></tr>
+        </tbody>
+      </table></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 1. Series de demanda de las rutas.</h3></div></div><p>[Pendiente: Figura 1]</p></div>
 
   <h3 id="m1-descriptivo">3.3 Análisis descriptivo</h3>
-  <p>[Hipótesis H1 a H6 con su criterio de confirmación; tendencia y estacionalidad.]</p>
-  <figure class="figure-placeholder"><p>[Figura 2]</p><figcaption><strong>Figura 2.</strong> Descomposición STL de una ruta.</figcaption></figure>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 3.</strong> Hipótesis, número de rutas que la confirman y veredicto.</figcaption><p>[Tabla 3]</p></figure>
+  <p>
+    Se plantea una hipótesis por cada determinante de la demanda. Se evalúan
+    ruta por ruta con los datos de enero de 2021 a junio de 2023; julio a
+    diciembre de 2023 se reserva para la prueba. Cada hipótesis se prueba con
+    columnas de la base, y esas mismas columnas entran luego a los modelos
+    como variables exógenas (sección 3.4).
+  </p>
+  <p>
+    <strong>Criterio.</strong> H1 a H5 se confirman si la mediana sube al
+    menos 10 % frente a días comparables (o cae, en Navidad y Año Nuevo) y
+    el efecto se repite en cada año. H6 se confirma si la demanda con
+    restricciones es al menos 10 % menor, crece al menos 10 % en 2022 y
+    varía menos de 10 % en el primer semestre de 2023. Si solo se cumple
+    una parte, el resultado es parcial.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 3. Hipótesis, rutas que la confirman y veredicto.</caption>
+        <thead><tr><th>Id</th><th>Hipótesis: la demanda…</th><th>Se compara con</th><th>Rutas que la confirman</th><th>Veredicto</th></tr></thead>
+        <tbody>
+          <tr><td>H1</td><td>es mayor viernes y domingo que martes y miércoles</td><td>Los demás días de semanas normales</td><td>[ ] / 216</td><td>[ ]</td></tr>
+          <tr><td>H2</td><td>sube en la salida y el retorno de un puente; el festivo aislado se parece a un domingo</td><td>Los mismos días de semanas normales cercanas</td><td>[ ] / 216</td><td>[ ]</td></tr>
+          <tr><td>H3</td><td>sube en los recesos escolares (mitad de año, Semana Santa y octubre)</td><td>Días normales del mismo año</td><td>[ ] / 216</td><td>[ ]</td></tr>
+          <tr><td>H4</td><td>sube miércoles y jueves santo (salida) y domingo de Pascua (retorno)</td><td>Los mismos días de semanas normales cercanas</td><td>[ ] / 216</td><td>[ ]</td></tr>
+          <tr><td>H5</td><td>sube del 15 de diciembre al 15 de enero y cae el 25 de diciembre y el 1 de enero</td><td>Días normales de noviembre y febrero</td><td>[ ] / 216</td><td>[ ]</td></tr>
+          <tr><td>H6</td><td>estuvo deprimida por las restricciones de 2021, creció en 2022 y se estabilizó en 2023</td><td>Los mismos meses del año anterior</td><td>[ ] / 216</td><td>[ ]</td></tr>
+        </tbody>
+      </table></div>
+  <p>
+    <strong>Tendencia y estacionalidad.</strong> Por ruta se calcula una
+    mediana móvil de 28 días, perfiles por día de la semana y por mes, y una
+    descomposición STL con estacionalidad semanal y anual.
+  </p>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 2. Descomposición STL de una ruta.</h3></div></div><p>[Pendiente: Figura 2]</p></div>
+  <p>
+    [Resultado: qué hipótesis se confirmaron y qué muestran la tendencia y
+    la estacionalidad.]
+  </p>
 
   <h3 id="m1-exogenas">3.4 Variables exógenas</h3>
-  <p>[Explicación de las variables exógenas y por qué se excluye <code>restricciones_covid</code>: no se conoce 30 días antes.]</p>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 4.</strong> Variable, fuente primaria y si se conoce 30 días antes.</figcaption><p>[Tabla 4]</p></figure>
+  <p>
+    Las variables exógenas son de calendario: festivos, temporadas y
+    eventos, y corresponden a las columnas de las hipótesis. El día de la
+    semana ya viene en la base, y la tendencia y la estacionalidad se
+    obtienen de la fecha. Todas se conocen con más de 30 días de
+    anticipación, salvo <code>restricciones_covid</code>: las restricciones
+    se decretaban con pocos días de aviso, así que esa variable se usa solo
+    para evaluar H6 y no entra a ningún modelo.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 4. Variables exógenas, fuente primaria y disponibilidad 30 días antes.</caption>
+        <thead><tr><th>Información</th><th>Columnas</th><th>Hipótesis</th><th>Fuente primaria</th><th>¿Se conoce 30 días antes?</th></tr></thead>
+        <tbody>
+          <tr><td>Día de la semana</td><td><code>dia_semana</code></td><td>H1</td><td>Calendario</td><td>Sí</td></tr>
+          <tr><td>Festivos y puentes</td><td><code>festivo</code>, <code>puente</code>, <code>puente_salida</code>, <code>puente_retorno</code></td><td>H2</td><td>[Fuente]</td><td>Sí</td></tr>
+          <tr><td>Recesos escolares</td><td><code>receso_escolar</code></td><td>H3</td><td>[Fuente]</td><td>Sí</td></tr>
+          <tr><td>Semana Santa</td><td><code>miercoles_santo</code>, <code>jueves_santo</code>, <code>domingo_pascua</code></td><td>H4</td><td>[Fuente]</td><td>Sí</td></tr>
+          <tr><td>Fin de año</td><td><code>temporada_fin_anio</code>, <code>navidad</code>, <code>anio_nuevo</code></td><td>H5</td><td>[Fuente]</td><td>Sí</td></tr>
+          <tr><td>Restricciones COVID</td><td><code>restricciones_covid</code></td><td>H6</td><td>[Fuente]</td><td>No: solo análisis descriptivo</td></tr>
+        </tbody>
+      </table></div>
+  <p>
+    Para no contar dos veces el mismo efecto, <code>receso_escolar</code>
+    vale 0 dentro de la temporada de fin de año.
+  </p>
 
   <h3 id="m1-matematica">3.5 Fundamentación matemática del módulo</h3>
-  <h4>GRU</h4>
-  <p>[Compuerta de actualización <code>zₜ</code>, compuerta de reinicio <code>rₜ</code>, estado candidato <code>h̃ₜ</code> y estado oculto <code>hₜ</code>.]</p>
+
+  <h4>GRU (Cho et al., 2014)</h4>
+  <div class="formula-box"><div class="formula-label">Compuertas y estados</div>
+    <div class="math">\[\mathbf{r}_t=\sigma(W_r\mathbf{x}_t+U_r\mathbf{h}_{t-1}+\mathbf{b}_r)\]</div>
+    <div class="math">\[\mathbf{z}_t=\sigma(W_z\mathbf{x}_t+U_z\mathbf{h}_{t-1}+\mathbf{b}_z)\]</div>
+    <div class="math">\[\tilde{\mathbf{h}}_t=\tanh\big(W_h\mathbf{x}_t+\mathbf{r}_t\odot U_h\mathbf{h}_{t-1}+\mathbf{b}_h\big)\]</div>
+    <div class="math">\[\mathbf{h}_t=(1-\mathbf{z}_t)\odot\tilde{\mathbf{h}}_t+\mathbf{z}_t\odot\mathbf{h}_{t-1}\]</div>
+  </div>
+  <div class="formula-box"><div class="formula-label">Salida a 30 días</div>
+    <div class="math">\[\hat{\mathbf{y}}=W_2\,\operatorname{ReLU}\big(W_1[\mathbf{h}_L;\mathbf{c};\mathbf{e}_r]+\mathbf{b}_1\big)+\mathbf{b}_2\in\mathbb{R}^{30}\]</div>
+  </div>
+  <p>
+    \(\mathbf{r}_t\): compuerta de reinicio; \(\mathbf{z}_t\): compuerta de
+    actualización; \(\tilde{\mathbf{h}}_t\): estado candidato;
+    \(\mathbf{h}_t\): estado oculto; \(\mathbf{c}\): calendario de los 30
+    días; \(\mathbf{e}_r\): embedding de la ruta (sección 2.5).
+  </p>
+
   <h4>Funciones de pérdida</h4>
-  <p>[Pérdida para conteos y pérdida cuantílica, derivadas de un modelo probabilístico.]</p>
+  <p>
+    <strong>Conteo.</strong> Si \(y\sim\text{Poisson}(\mu)\), entonces
+    \(-\log p=\mu-y\log\mu+\log y!\), lo que supone \(\operatorname{Var}(y)=\mu\).
+    Se descarta porque en el entrenamiento \(\operatorname{Var}/\text{media}\approx 36\).
+  </p>
+  <p>
+    <strong>Puntual (L1).</strong> Si \(y-\mu\sim\text{Laplace}(0,b)\),
+    entonces \(-\log p\propto|y-\mu|\), y el óptimo es la mediana. Con la
+    máscara \(m_{ih}\) (1 si el día fue observado):
+  </p>
+  <div class="formula-box"><div class="formula-label">Pérdida L1 enmascarada</div>
+    <div class="math">\[\mathcal{L}_1=\frac{\sum m_{ih}\,|y_{ih}-\hat y_{ih}|}{\sum m_{ih}}\]</div>
+  </div>
+  <p>
+    <strong>Cuantílica.</strong> Se obtiene de la Laplace asimétrica
+    (Koenker y Bassett, 1978) y su óptimo es el cuantil \(\tau\). El P90 se
+    construye sumando al pronóstico el cuantil 0,9 de los errores de
+    validación por ruta y semana del horizonte.
+  </p>
+  <div class="formula-box"><div class="formula-label">Pérdida cuantílica y P90</div>
+    <div class="math">\[\rho_\tau(u)=\max\big(\tau u,\,(\tau-1)u\big),\qquad u=y-q\]</div>
+    <div class="math">\[\hat q=\hat y+Q_{0.9}\big(\text{errores de validación por ruta y semana del horizonte}\big)\]</div>
+  </div>
+
   <h4>Métricas de evaluación</h4>
-  <p>[Definición de MAE, RMSE, MASE, cobertura y pérdida cuantílica.]</p>
+  <div class="formula-box"><div class="formula-label">Métricas</div>
+    <div class="math">\[\text{MAE}=\frac1n\sum|y_i-\hat y_i|\qquad \text{RMSE}=\sqrt{\frac1n\sum(y_i-\hat y_i)^2}\]</div>
+    <div class="math">\[\text{MASE}=\frac1n\sum\frac{|y_i-\hat y_i|}{s_r},\qquad s_r=\overline{|y_{r,t}-y_{r,t-7}|}_{\text{entrenamiento}}\]</div>
+    <div class="math">\[\text{Cobertura}=\frac1n\sum\mathbb{1}[y_i\le\hat q_i]\qquad \text{Pérdida cuantílica}=\frac1n\sum\rho_{0.9}(y_i-\hat q_i)\]</div>
+  </div>
+  <p>Las sumas recorren solo los días observados (<code>faltante = 0</code>).</p>
+
   <h4>Modelo de flota y conductores</h4>
-  <p>[Fórmulas de despachos, vueltas, vehículos y conductores.]</p>
+  <div class="formula-box"><div class="formula-label">Despachos, ciclo y vueltas</div>
+    <div class="math">\[D_{r,d}=\left\lceil\frac{\hat y_{r,d}}{C_r\,o}\right\rceil\qquad T_r=2\left(\frac{\kappa\,d_r}{v}+t_{\text{term}}\right)\qquad V_r=\max\left(1,\left\lfloor\frac{H_r}{T_r}\right\rfloor\right)\]</div>
+  </div>
+  <div class="formula-box"><div class="formula-label">Vehículos y conductores</div>
+    <div class="math">\[N_{r,d}=\left\lceil\frac{\max(D_{A\to B},\,D_{B\to A})}{V_r}\right\rceil\qquad K_s=\left\lceil\frac{\sum_{d\in s}\sum_r D_{r,d}\,t_r\,(1+\mathbb{1}[t_r&gt;8])}{J\,(1-a)}\right\rceil\]</div>
+  </div>
+  <div class="table-wrap"><table><caption>Símbolos del modelo de flota y conductores.</caption>
+    <thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td>\(D\), \(C\), \(o\)</td><td>Despachos, capacidad del vehículo y ocupación objetivo</td></tr>
+      <tr><td>\(T\), \(d\), \(\kappa\), \(v\), \(t_{\text{term}}\)</td><td>Tiempo de ciclo, distancia DIVIPOLA, tortuosidad, velocidad media y tiempo en cada terminal</td></tr>
+      <tr><td>\(V\), \(H\)</td><td>Vueltas por vehículo y día, y horas de operación</td></tr>
+      <tr><td>\(N\)</td><td>Vehículos</td></tr>
+      <tr><td>\(K\), \(t_r\), \(J\), \(a\)</td><td>Conductores por semana, duración de un trayecto, jornada máxima \(J=47\) h (Ley 2101 de 2021) y ausentismo</td></tr>
+    </tbody>
+  </table></div>
 
   <h3 id="m1-metodologia">3.6 Metodología de modelado</h3>
   <h4>Particiones y origen rodante</h4>
   <p>[Descripción de entrenamiento, validación, prueba y orígenes rodantes.]</p>
-  <figure class="figure-placeholder"><p>[Figura 3]</p><figcaption><strong>Figura 3.</strong> Línea de tiempo con entrenamiento, validación, prueba y orígenes.</figcaption></figure>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 3. Línea de tiempo con entrenamiento, validación, prueba y orígenes.</h3></div></div><p>[Pendiente: Figura 3]</p></div>
   <h4>Modelos de referencia</h4>
   <p>[Ingenuo estacional y SARIMA, con la selección de orden.]</p>
   <h4>Redes neuronales</h4>
   <p>[Modelo global frente a uno por ruta, entradas y búsqueda bayesiana con el mismo presupuesto para las dos redes.]</p>
-  <figure class="figure-placeholder"><p>[Figura 4]</p><figcaption><strong>Figura 4.</strong> Arquitectura del MLP.</figcaption></figure>
-  <figure class="figure-placeholder"><p>[Figura 5]</p><figcaption><strong>Figura 5.</strong> Arquitectura de la GRU.</figcaption></figure>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 5.</strong> Espacio de búsqueda de hiperparámetros.</figcaption><p>[Tabla 5]</p></figure>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 4. Arquitectura del MLP.</h3></div></div><p>[Pendiente: Figura 4]</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 5. Arquitectura de la GRU.</h3></div></div><p>[Pendiente: Figura 5]</p></div>
+  <div class="table-wrap"><table><caption>Tabla 5. Espacio de búsqueda de hiperparámetros.</caption><tbody><tr><td>[Pendiente: Tabla 5]</td></tr></tbody></table></div>
 
   <h3 id="m1-resultados">3.7 Resultados</h3>
-  <figure class="figure-placeholder"><p>[Figura 6]</p><figcaption><strong>Figura 6.</strong> Búsqueda de hiperparámetros: MAE de validación por intento para cada red.</figcaption></figure>
-  <figure class="figure-placeholder"><p>[Figura 7]</p><figcaption><strong>Figura 7.</strong> Curvas de aprendizaje con la época de parada.</figcaption></figure>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 6.</strong> Métricas agregadas de prueba (MAE, RMSE, MASE, cobertura y pérdida cuantílica), media ± desviación de 30 semillas.</figcaption><p>[Tabla 6]</p></figure>
-  <figure class="figure-placeholder"><p>[Figura 8]</p><figcaption><strong>Figura 8.</strong> Diagramas de caja de las 30 semillas, con el ingenuo y el SARIMA como líneas de referencia.</figcaption></figure>
-  <figure class="figure-placeholder"><p>[Figura 9]</p><figcaption><strong>Figura 9.</strong> Error según el horizonte (días 1 a 30) para cada modelo.</figcaption></figure>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 7.</strong> Error por bloque de horizonte (días 1–7, 8–14 y 15–30).</figcaption><p>[Tabla 7]</p></figure>
-  <figure class="figure-placeholder"><p>[Figura 10]</p><figcaption><strong>Figura 10.</strong> Pronóstico frente a demanda real con banda q90 en 2 o 3 rutas, incluyendo una temporada alta.</figcaption></figure>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 6. Búsqueda de hiperparámetros: MAE de validación por intento para cada red.</h3></div></div><p>[Pendiente: Figura 6]</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 7. Curvas de aprendizaje con la época de parada.</h3></div></div><p>[Pendiente: Figura 7]</p></div>
+  <div class="table-wrap"><table><caption>Tabla 6. Métricas agregadas de prueba (MAE, RMSE, MASE, cobertura y pérdida cuantílica), media ± desviación de 30 semillas.</caption><tbody><tr><td>[Pendiente: Tabla 6]</td></tr></tbody></table></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 8. Diagramas de caja de las 30 semillas, con el ingenuo y el SARIMA como líneas de referencia.</h3></div></div><p>[Pendiente: Figura 8]</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 9. Error según el horizonte (días 1 a 30) para cada modelo.</h3></div></div><p>[Pendiente: Figura 9]</p></div>
+  <div class="table-wrap"><table><caption>Tabla 7. Error por bloque de horizonte (días 1–7, 8–14 y 15–30).</caption><tbody><tr><td>[Pendiente: Tabla 7]</td></tr></tbody></table></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 10. Pronóstico frente a demanda real con banda q90 en 2 o 3 rutas, incluyendo una temporada alta.</h3></div></div><p>[Pendiente: Figura 10]</p></div>
 
   <h3 id="m1-negocio">3.8 Preguntas de negocio</h3>
   <h4>P1. Flota</h4>
   <p>[Respuesta.]</p>
-  <figure class="figure-placeholder"><p>[Figura 11]</p><figcaption><strong>Figura 11.</strong> Flota y conductores requeridos por día durante los 30 días.</figcaption></figure>
-  <figure class="figure-placeholder"><p>[Figura 12]</p><figcaption><strong>Figura 12.</strong> Tornado de sensibilidad.</figcaption></figure>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 11. Flota y conductores requeridos por día durante los 30 días.</h3></div></div><p>[Pendiente: Figura 11]</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 12. Tornado de sensibilidad.</h3></div></div><p>[Pendiente: Figura 12]</p></div>
   <h4>P2. Conductores</h4>
   <p>[Respuesta, con la normativa citada.]</p>
   <div class="table-wrap">
@@ -297,11 +492,11 @@
   </div>
   <h4>P3. Valor del pronóstico</h4>
   <p>[Respuesta.]</p>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 8.</strong> Pasajeros sin atender y vehículos-día sobrantes (2×2).</figcaption><p>[Tabla 8]</p></figure>
-  <figure class="figure-placeholder"><p>[Figura 13]</p><figcaption><strong>Figura 13.</strong> Costo total según la razón <code>c_u/c_o</code>.</figcaption></figure>
+  <div class="table-wrap"><table><caption>Tabla 8. Pasajeros sin atender y vehículos-día sobrantes (2×2).</caption><tbody><tr><td>[Pendiente: Tabla 8]</td></tr></tbody></table></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 13. Costo total según la razón <code>c_u/c_o</code>.</h3></div></div><p>[Pendiente: Figura 13]</p></div>
   <h4>P4. Temporada alta</h4>
   <p>[Respuesta.]</p>
-  <figure class="table-placeholder"><figcaption><strong>Tabla 9.</strong> Temporada alta frente a semana normal; flota propia, arrendada o por convenio.</figcaption><p>[Tabla 9]</p></figure>
+  <div class="table-wrap"><table><caption>Tabla 9. Temporada alta frente a semana normal; flota propia, arrendada o por convenio.</caption><tbody><tr><td>[Pendiente: Tabla 9]</td></tr></tbody></table></div>
 
   <h3 id="m1-discusion">3.9 Discusión y limitaciones</h3>
   <ul>
@@ -350,26 +545,153 @@
       <section class="section" id="uso-ia">
   <p class="section-kicker">7. Uso de IA</p>
   <h2>Uso de inteligencia artificial</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Prompt</th><th>Para qué se usó</th><th>Qué se corrigió</th></tr></thead>
-      <tbody>
-        <tr><td>[Prompt]</td><td>[Uso]</td><td>[Corrección]</td></tr>
-        <tr><td>[Prompt]</td><td>[Uso]</td><td>[Corrección]</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>[Discusión breve del impacto de la IA en el trabajo.]</p>
+  <p>
+    La tabla resume los prompts que más cambiaron el resultado de cada
+    módulo, para qué se usaron y qué se corrigió gracias a ellos.
+  </p>
+  <div class="table-wrap"><table><caption>Prompts con mayor impacto en el trabajo.</caption>
+    <thead><tr><th>Módulo</th><th>Prompt </th><th>Para qué se usó</th><th>Qué se corrigió</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><em>«¿El script de construcción de la base tiene en cuenta los datos anómalos como una marca de faltante o anomalía? … Un hueco no es automáticamente cero… imputa los faltantes con la mediana del mismo día en semanas anteriores y deja una columna que los marque. No los uses como objetivo al entrenar ni al evaluar.»</em></td>
+        <td>Tratamiento de faltantes y atípicos</td>
+        <td>Los 8.273 días sin registro o con cero pasajeros pasaron a tratarse como faltantes, no como demanda cero. Ningún modelo aprende caídas falsas ni se evalúa contra ellas.</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><em>«Verifica si se cumple la regla: ninguna variable puede depender de información que no se conozca 30 días antes.»</em> y luego <em>«Esas rutas se deberían elegir con ese criterio solo con el entrenamiento… las restricciones covid no las debería requerir el modelo de referencia ni la red, ¿no?»</em></td>
+        <td>Verificar la regla de los 30 días</td>
+        <td>Se encontraron dos fugas de información: la selección de las 216 rutas usaba datos de prueba, y <code>restricciones_covid</code> no se conoce con 30 días de anticipación. Ambas se corrigieron.</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><em>«¿Debo buscar un método de optimización que responda de manera estable a cada uno o debería escoger uno diferente? ¿Rompería la comparación justa? … ¿Esos escaladores no romperían también esa comparación justa?»</em></td>
+        <td>Comparación justa entre redes y referencias</td>
+        <td>El MLP y la GRU quedaron con el mismo presupuesto de búsqueda bayesiana (30 intentos, mismos rangos y criterio) en un modelo global. Se justificó que el escalado lineal no altera la comparación con el ingenuo y el SARIMA.</td>
+      </tr>
+      <tr><td>2</td><td>[Pendiente]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr><td>3</td><td>[Pendiente]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    <strong>Impacto.</strong> En el Módulo 1 el aporte decisivo de la IA no
+    vino de pedirle que generara código, sino de usarla para preguntar y
+    verificar. Cuando se le pedía producir algo, tendía a ampliar el alcance
+    o a pasar por alto restricciones del problema, como la regla de los 30
+    días; el criterio del equipo fue el que detectó y corrigió esos
+    desvíos. [Pendiente: impacto en los Módulos 2 y 3.]
+  </p>
 </section>
 
       <section class="section" id="alucinacion">
   <p class="section-kicker">8. Cacería de la alucinación</p>
   <h2>Cacería de la alucinación</h2>
-  <p>[Casos concretos en que la IA inventó o se equivocó y cómo se verificó; por ejemplo, artículos de normas que no correspondían.]</p>
-  <ul>
-    <li><strong>Caso 1:</strong> [Qué afirmó la IA] → [Cómo se verificó] → [Corrección].</li>
-    <li><strong>Caso 2:</strong> [Qué afirmó la IA] → [Cómo se verificó] → [Corrección].</li>
-  </ul>
+  <p>
+    Las herramientas de IA producen errores que suenan convincentes. Esta
+    sección documenta los casos en que una IA generó algo incorrecto,
+    impreciso o subóptimo durante el trabajo, con la evidencia que lo
+    demuestra y la corrección aplicada.
+  </p>
+  <div class="table-wrap"><table><caption>Resumen de hallazgos. Se requieren al menos cinco, uno por módulo como mínimo, en al menos tres categorías.</caption>
+    <thead><tr><th>#</th><th>Módulo</th><th>Categoría</th><th>Error</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>Datos del mundo real</td><td>Código DIVIPOLA asignado al municipio equivocado</td></tr>
+      <tr><td>2</td><td>1</td><td>Código</td><td>Fuga de información por ventanas que miran al futuro</td></tr>
+      <tr><td>3</td><td>2</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr><td>4</td><td>3</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr><td>5</td><td>[ ]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+    </tbody>
+  </table></div>
+
+  <article class="info-card" style="margin: 21px 0;">
+    <h3 id="hallazgo-1">Hallazgo 1. Código DIVIPOLA equivocado: Dosquebradas frente a Santa Rosa de Cabal</h3>
+    <p><span class="pill mixed">Módulo 1</span> <span class="pill low">Datos del mundo real</span></p>
+    <ol>
+      <li>
+        <strong>Prompt:</strong>
+        <em>«estoy desarrollando el caso de uso para la toma de un dataset [...] tengo registros de ejemplo que adjunte en el cuaderno, mi mision es desarrollar las tareas del modulo 1 pero para eso necesito comprender ciertas condiciones de la guia y el por que aparecen, ademas hay un problema con la pagina del gobierno pues tarda mucho en sus peticiones, ademas de filtrarlo directamente de la pagina que otras opciones tengo'?»</em>
+      </li>
+      <li>
+        <strong>Respuesta de la IA:</strong>
+        <img src="assets/figuras/hallazgo1_rutas.png" alt="Captura del script descargar_rutas.py generado por la IA, con RUTAS = [(&quot;66001&quot;, &quot;66682&quot;)]" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
+        <span class="table-note">Captura del script <code>descargar_rutas.py</code> generado por la IA. En el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas».</span>
+      </li>
+      <li>
+        <strong>Sospecha:</strong> el par 66001 → 66682 ya aparecía en la
+        muestra de registros. La IA le puso nombre al código de destino por
+        cercanía geográfica con Pereira, sin consultar la codificación
+        oficial.
+      </li>
+      <li>
+        <strong>Evidencia:</strong> según la codificación DIVIPOLA del DANE
+        para Risaralda, 66001 es Pereira, <strong>66170 es Dosquebradas</strong>
+        y <strong>66682 es Santa Rosa de Cabal</strong>.
+      </li>
+      <li>
+        <strong>Corrección:</strong> para Pereira ↔ Dosquebradas se usa
+        <code>RUTAS = [("66001", "66170")]</code>; el par original
+        corresponde en realidad a Pereira ↔ Santa Rosa de Cabal.
+      </li>
+      <li>
+        <strong>Lección:</strong> la IA infiere nombres plausibles de
+        municipios vecinos a partir de códigos numéricos. Verificar cada
+        código contra el catálogo oficial del DANE antes de descargar evita
+        filtrar rutas equivocadas.
+      </li>
+    </ol>
+  </article>
+
+  <article class="info-card" style="margin: 21px 0;">
+    <h3 id="hallazgo-2">Hallazgo 2. Fuga de información al imputar faltantes y detectar atípicos</h3>
+    <p><span class="pill mixed">Módulo 1</span> <span class="pill low">Código</span></p>
+    <ol>
+      <li>
+        <strong>Prompt:</strong>
+        <em>«El script de la construccion de la base no tiene en cuenta los datos anomalos o faltantes, ayudame a tenerlos en cuenta para la generacion de la base de conocimiento»</em>
+      </li>
+      <li>
+        <strong>Respuesta de la IA:</strong>
+        <img src="assets/figuras/hallazgo2_imputacion.png" alt="Captura de la respuesta de la IA: al inicio de una serie, donde no hay semanas previas, uso las 4 siguientes" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
+        <span class="table-note">Captura de la respuesta de la IA sobre la imputación de faltantes. La detección de picos y caídas extremas usaba también las 4 semanas siguientes.</span>
+      </li>
+      <li>
+        <strong>Sospecha:</strong> tanto la imputación
+        (<code>PASAJEROS_IMP</code>) como las banderas de atípicos
+        (<code>PICO_EXTREMO</code>, <code>CAIDA_EXTREMA</code>) miraban
+        cuatro semanas hacia adelante, y el caso de uso prohíbe usar datos
+        posteriores a <code>t</code>.
+      </li>
+      <li>
+        <strong>Evidencia:</strong> el caso de uso pronostica de
+        \(t+1\) a \(t+30\) usando solo el historial hasta \(t\). En
+        <code>src/construir_base.py</code>, el valor imputado en \(t_0\)
+        dependía de \(t_0+7,\,t_0+14,\,t_0+21\) y \(t_0+28\), y las banderas
+        de atípicos, que deciden qué filas se usan como objetivo
+        (<code>USAR_OBJETIVO</code>), dependían de la ventana centrada hasta
+        \(t+28\). Esa información no existe en el momento de la predicción.
+      </li>
+      <li>
+        <strong>Corrección:</strong> ambas operaciones se volvieron causales.
+        La imputación usa la mediana de hasta cuatro días anteriores del
+        mismo día de la semana, y los atípicos se detectan con el puntaje z
+        robusto frente a hasta ocho días anteriores del mismo día de la
+        semana (sección 3.2).
+      </li>
+      <li>
+        <strong>Lección:</strong> las ventanas centradas son una fuente
+        clásica de fuga silenciosa en series de tiempo. Toda imputación,
+        suavizado o detección de atípicos debe auditarse para confirmar que
+        solo use observaciones hasta \(t\).
+      </li>
+    </ol>
+  </article>
+
+  <p>
+    [Pendiente: hallazgos de los Módulos 2 y 3, con la misma estructura.
+    Entre todos deben cubrir al menos tres categorías; hoy van dos (datos
+    del mundo real y código).]
+  </p>
 </section>
 
       <section class="section" id="conclusiones">
@@ -386,6 +708,7 @@
     </div>
   </main>
 
+  <script defer src="../blog-2/assets/js/math.js"></script>
   <script defer src="../blog-2/assets/js/toc.js"></script>
   <script defer src="../blog-2/assets/js/reading-progress.js"></script>
 </body>
