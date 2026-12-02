@@ -1135,8 +1135,8 @@
     <strong>Factorización matricial (SVD truncada).</strong> Dada la matriz dispersa de
     interacciones positivas \(R \in \{0,1\}^{|U|\times|I|}\) (donde \(R_{ui} = 1\) si el viajero
     \(u\) calificó el destino \(i\) con \(\text{Rating} \ge 3\)), la descomposición en valores
-    singulares truncada a \(d = 32\) factores latentes aproxima \(R \approx U_d \Sigma_d V_d^{\top}\)
-   [cite: 2]. El puntaje de afinidad se calcula como el producto interno
+    singulares truncada a \(d = 32\) factores latentes aproxima \(R \approx U_d \Sigma_d V_d^{\top}\).
+    El puntaje de afinidad se calcula como el producto interno
     \(\hat{r}_{ui} = \mathbf{p}_u^{\top}\mathbf{q}_i\), con
     \(\mathbf{p}_u = (U_d\Sigma_d^{1/2})_u\) y \(\mathbf{q}_i = (V_d\Sigma_d^{1/2})_i\). En la
     operación comercial, este método extrae patrones colaborativos globales, pero depende
@@ -1147,12 +1147,11 @@
   <p>
     <strong>Arquitectura Two-Tower.</strong> Para superar la limitación del arranque en frío e
     integrar señales de perfil, cada entidad se proyecta mediante dos redes neuronales
-    independientes a un espacio latente compartido de dimensión \(d = 32\)[cite: 2, 4]. La torre
-    de usuario recibe el embedding de identidad \(\mathbf{e}_u \in \mathbb{R}^{32}\) concatenado con
-    los \(10\) atributos demográficos y de preferencia \(\mathbf{x}_u \in \mathbb{R}^{10}\); la
-    torre de destino recibe el embedding \(\mathbf{e}_i \in \mathbb{R}^{32}\) concatenado con los
-    \(16\) atributos temáticos, geográficos y estacionales del catálogo
-    \(\mathbf{x}_i \in \mathbb{R}^{16}\)[cite: 2, 4]:
+    independientes a un espacio latente compartido de dimensión \(d = 32\). La torre de usuario
+    recibe el embedding de identidad \(\mathbf{e}_u \in \mathbb{R}^{32}\) concatenado con los
+    \(10\) atributos demográficos y de preferencia \(\mathbf{x}_u \in \mathbb{R}^{10}\); la torre
+    de destino recibe el embedding \(\mathbf{e}_i \in \mathbb{R}^{32}\) concatenado con los \(16\)
+    atributos temáticos, geográficos y estacionales del catálogo \(\mathbf{x}_i \in \mathbb{R}^{16}\):
   </p>
   <div class="formula-box"><div class="formula-label">Proyección de las torres de usuario y destino</div>
     <div class="math">\[\mathbf{u} = \operatorname{L2Norm}\Big(W_2^{(u)}\operatorname{Dropout}\big(\operatorname{ReLU}(W_1^{(u)}[\mathbf{e}_u;\mathbf{x}_u]+\mathbf{b}_1^{(u)})\big)+\mathbf{b}_2^{(u)}\Big)\]</div>
@@ -1162,7 +1161,7 @@
   <p>
     Al aplicar normalización L2 (\(\operatorname{L2Norm}(\mathbf{z}) = \mathbf{z}/\lVert\mathbf{z}\rVert_2\))
     en ambas salidas, el producto punto \(\hat{s}(u,i)\) equivale exactamente a la similitud coseno
-    en la hiperesfera unitaria[cite: 4]. Durante el entrenamiento se aplica <em>cold-start dropout</em>
+    en la hiperesfera unitaria. Durante el entrenamiento se aplica <em>cold-start dropout</em>
     (\(\mathbf{e}_u = \mathbf{0}\) con probabilidad \(p_{\text{cold}} = 0{,}20\)), forzando a la
     red a inferir afinidades solo a partir de \(\mathbf{x}_u\) cuando un cliente nuevo ingresa a la
     aplicación.
@@ -1174,8 +1173,8 @@
     que el cliente elegiría frente a los que ignoraría. Siguiendo a Rendle et al. (2009), para cada
     par observado \((u, i^+)\) se muestrean \(M = 5\) destinos no visitados \(i^-\) con
     probabilidad proporcional a su popularidad suavizada \(P(i^-) \propto f(i^-)^{0{,}75}\),
-    penalizando así los falsos positivos obvios[cite: 2]. Modelando la probabilidad de preferir
-    \(i^+\) sobre \(i^-\) mediante la función logística \(\sigma(\hat{s}(u,i^+)-\hat{s}(u,i^-))\),
+    penalizando así los falsos positivos obvios. Modelando la probabilidad de preferir \(i^+\)
+    sobre \(i^-\) mediante la función logística \(\sigma(\hat{s}(u,i^+)-\hat{s}(u,i^-))\),
     maximizar la verosimilitud posterior con regularización L2 equivale a minimizar:
   </p>
   <div class="formula-box"><div class="formula-label">Función objetivo BPR</div>
@@ -1186,7 +1185,7 @@
     <strong>Métricas de evaluación en el Top-\(K\).</strong> Sea \(L_u^{(K)} = [i_1,\dots,i_K]\) la
     lista ordenada de los \(K\) destinos con mayor puntaje para el usuario \(u\) (excluyendo sus
     destinos ya visitados en entrenamiento) y \(T_u\) el conjunto de destinos relevantes reservados
-    en prueba (\(U_{\text{eval}}\) es el subconjunto de usuarios con \(|T_u| \ge 1\))[cite: 2]:
+    en prueba (\(U_{\text{eval}}\) es el subconjunto de usuarios con \(|T_u| \ge 1\)):
   </p>
   <div class="formula-box"><div class="formula-label">Precision@K, Recall@K, NDCG@K y Cobertura del catálogo</div>
     <div class="math">\[\text{Precision@}K = \frac{1}{|U_{\text{eval}}|}\sum_{u\in U_{\text{eval}}}\frac{|L_u^{(K)}\cap T_u|}{K},\qquad \text{Recall@}K = \frac{1}{|U_{\text{eval}}|}\sum_{u\in U_{\text{eval}}}\frac{|L_u^{(K)}\cap T_u|}{|T_u|}\]</div>
@@ -1198,7 +1197,7 @@
     pondera logarítmicamente la posición \(r\): un acierto en la primera tarjeta de la app vale
     \(1{,}0\), mientras que en la décima vale \(0{,}289\), reflejando la atención real del usuario
     en pantalla. Por su parte, \(\text{Cobertura@}K\) mide qué fracción de los \(|I| = 1.000\)
-    destinos del portafolio recibe exposición comercial efectiva[cite: 2].
+    destinos del portafolio recibe exposición comercial efectiva.
   </p>
 
   <h3 id="m3-modelos">5.6 Modelos de referencia y red neuronal</h3>
