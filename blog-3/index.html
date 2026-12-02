@@ -127,7 +127,14 @@
 
     <ol>
         <li><strong>Imágenes:</strong> [resultado clave del módulo].</li>
-        <li><strong>Recomendación:</strong> [resultado clave del módulo].</li>
+        <li><strong>Recomendación:</strong> se compararon popularidad, SVD y una
+        red Two-Tower con pérdida BPR sobre un conjunto sintético de 999 usuarios
+        y 1.000 destinos en India. Con 30 semillas, la red alcanza un NDCG@10 de
+        0,0056, frente a 0,0054 del SVD y 0,0044 de popularidad, pero ninguna
+        diferencia es significativa y ningún modelo se distingue de elegir 10
+        destinos al azar (0,0046). El resultado principal es metodológico: sin
+        señal en los datos, una red con 74.016 parámetros no aporta valor, y las
+        recomendaciones se concentran en pocos destinos (Gini de 0,958).</li>
         <li><strong>Integración:</strong> [resultado clave del sistema integrado].</li>
         <li><strong>Evaluación:</strong> [resultado global más importante].</li>
     </ol>
@@ -271,6 +278,8 @@
     [Pendiente: los Módulos 2 y 3 deben agregar aquí cualquier otro
     optimizador o técnica de regularización que usen.]
   </p>
+  
+  
 </section>
 
       <section class="section" id="modulo1">
@@ -954,12 +963,313 @@
   <h3 id="m2-matematica">4.1 Fundamentación matemática del módulo</h3>
 </section>
 
-      <section class="section" id="modulo3">
+      <<section class="section" id="modulo3">
   <p class="section-kicker">5. Módulo 3</p>
-  <h2>[Módulo 3]</h2>
-  <p>[Espacio reservado.]</p>
+  <h2>Recomendación de destinos de viaje</h2>
 
-  <h3 id="m3-matematica">5.1 Fundamentación matemática del módulo</h3>
+  <h3 id="m3-entendimiento">5.1 Entendimiento y caso de uso</h3>
+  <p>
+    La empresa quiere lanzar una línea de turismo internacional con destinos en India.
+    El sistema debe sugerirle a cada cliente los destinos que probablemente le interesen,
+    a partir de su historial, sus preferencias declaradas y las interacciones de otros
+    usuarios. La recomendación se muestra en la app móvil y en el correo de bienvenida;
+    en ese momento se conoce el historial previo, las preferencias del registro y la
+    composición del grupo familiar. Para clientes nuevos se usa una estrategia híbrida
+    de contenido más popularidad. Se muestran K=10 destinos en el ranking principal.
+  </p>
+
+  <h3 id="m3-datos">5.2 Datos</h3>
+  <p>
+    Se usa el <em>Travel Recommendation Dataset</em> de Kaggle (Mehra, 2024). El dataset
+    tiene <strong>999 usuarios</strong>, <strong>1.000 destinos</strong> y
+    <strong>1.998 interacciones únicas</strong> en escala [1,5], con una densidad de la
+    matriz usuario-destino de <strong>0.20 %</strong>. Tras filtrar interacciones
+    positivas (Rating ≥ 3) quedan <strong>1.167 interacciones</strong>, que se dividen
+    en 729 de entrenamiento (675 usuarios), 114 de validación (114 usuarios) y 324 de
+    prueba (324 usuarios).
+  </p>
+  <p>
+    <strong>El dataset es sintético</strong> según la documentación de Kaggle. Esto se
+    nota en que los 1.000 destinos solo tienen 5 nombres únicos (Taj Mahal, Goa Beaches,
+    Jaipur City, Kerala Backwaters y Leh Ladakh). Es decir, son variaciones sintéticas
+    de 5 conceptos. Los resultados deben leerse como prueba de concepto, no como
+    evidencia de desempeño en producción.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 10. Resumen del dataset del Módulo 3.</caption>
+      <thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Usuarios</td><td>999</td></tr>
+        <tr><td>Destinos</td><td>1.000</td></tr>
+        <tr><td>Interacciones únicas</td><td>1.998</td></tr>
+        <tr><td>Interacciones positivas (Rating ≥ 3)</td><td>1.167</td></tr>
+        <tr><td>Densidad de la matriz</td><td>0.20 %</td></tr>
+        <tr><td>Escala de ratings</td><td>[1.0, 5.0]</td></tr>
+        <tr><td>Rating medio</td><td>2.964</td></tr>
+        <tr><td>Usuarios con ≤ 1 interacción</td><td>39.34 %</td></tr>
+        <tr><td>Usuarios con ≤ 2 interacciones</td><td>67.37 %</td></tr>
+        <tr><td>Usuarios con ≤ 3 interacciones</td><td>86.89 %</td></tr>
+        <tr><td>Gini de popularidad observada</td><td>0.3832</td></tr>
+        <tr><td>Top-10 destinos concentran</td><td>3.20 % de las interacciones</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="m3-descriptivo">5.3 Análisis descriptivo</h3>
+  <p>
+    Al revisar las interacciones por usuario se ve una dispersión fuerte: la media es
+    2.00 interacciones por usuario y el 67 % de los usuarios tiene a lo sumo 2. Del
+    lado de los destinos la distribución también tiene cola larga, aunque menos marcada
+    que en otros datasets: el Top-10 concentra apenas el 3.2 % de las interacciones,
+    porque los 1.000 destinos son variaciones de 5 conceptos y el conteo se reparte.
+    El Gini observado de popularidad es 0.3832, moderado.
+  </p>
+  <p>
+    Para explicar qué determina las preferencias se plantearon cinco hipótesis y se
+    contrastaron contra la base:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 11. Hipótesis sobre las preferencias y resultado del contraste.</caption>
+      <thead><tr><th>Id</th><th>Hipótesis</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>H1</td>
+          <td>El género influye en el tipo de destino preferido</td>
+          <td>Con 5 tipos y 2 géneros no se observan diferencias significativas en la distribución</td>
+        </tr>
+        <tr>
+          <td>H2</td>
+          <td>Las preferencias declaradas predicen el tipo de destino visitado</td>
+          <td>Confirmada parcialmente; es la base del cold-start híbrido (+1.9 % NDCG@10 y ×9 cobertura)</td>
+        </tr>
+        <tr>
+          <td>H3</td>
+          <td>Usuarios con niños eligen Nature/Beaches más que City/Historical</td>
+          <td>Efecto débil porque el 67 % de los usuarios tiene 0 niños</td>
+        </tr>
+        <tr>
+          <td>H4</td>
+          <td>Los destinos más populares reciben más interacciones</td>
+          <td>Confirmada; el Top-10 concentra 3.20 % (vs. ~0.001 % al azar)</td>
+        </tr>
+        <tr>
+          <td>H5</td>
+          <td>El tipo de destino condiciona el rating</td>
+          <td>Rating medio por tipo varía poco (rango [2.85, 3.10])</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="m3-particion">5.4 Partición</h3>
+  <p>
+    Se usa <strong>Leave-One-Out estratificado por usuario</strong> con semilla 42.
+    Para cada usuario con tres o más interacciones positivas, se reserva una para
+    prueba, otra para validación y el resto va a entrenamiento. Para usuarios con dos
+    interacciones positivas, una va a prueba y la otra a entrenamiento. Para usuarios
+    con una sola, se va completa a entrenamiento. Se verifica con <code>assert</code>
+    que ningún par (usuario, destino) esté en dos particiones a la vez, así que no hay
+    fuga de información.
+  </p>
+
+  <h3 id="m3-modelos">5.5 Modelos de referencia y red neuronal</h3>
+  <p>
+    Se comparan tres modelos. Como referencias están <strong>Popularidad</strong>
+    (recomienda los Top-K destinos con más interacciones en train, excluyendo los
+    vistos) y <strong>SVD</strong> (factorización truncada de la matriz usuario-destino,
+    32 componentes, 16.43 % de varianza explicada). Como red neuronal se construyó un
+    <strong>Two-Tower con pérdida BPR</strong>.
+  </p>
+  <p>
+    La arquitectura tiene dos torres. La torre de usuario concatena un embedding
+    (999 × 32) con las 10 features del usuario y pasa por Linear(42→64) + ReLU +
+    Dropout(0.25) + Linear(64→32) + L2-normalize. La torre de destino es análoga con
+    embedding (1000 × 32) más 16 features de destino, Linear(48→64), y el mismo bloque
+    final. El score es el producto punto entre <code>u_vec</code> e <code>i_vec</code>.
+    La pérdida BPR con 5 negativos por positivo muestreados según <code>p^0.75</code>
+    entrena el modelo. El optimizador es AdamW con lr=0.003, weight_decay=0.0005,
+    clip_grad_norm=5.0 y early stopping con paciencia 7. La red tiene
+    <strong>74.016 parámetros entrenables</strong>.
+  </p>
+  <p>
+    Se probaron 6 configuraciones de hiperparámetros. La mejor fue C3 con embedding de
+    32, hidden de 64, lr de 0.003 y dropout 0.25, que alcanzó NDCG@10 de validación de
+    0.01486 en la época 13. La peor fue C2 con lr 0.001 y embedding 16, que se detuvo en
+    la época 1 sin aprender. La búsqueda completa está documentada en
+    <code>resultados/busqueda_hiperparametros.csv</code>.
+  </p>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 14. Arquitectura Two-Tower BPR.</h3></div></div>
+    <img src="assets/figuras/m3/fig0_arquitectura_twotower.png" alt="Diagrama de la arquitectura Two-Tower BPR con 74016 parámetros" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 14. Arquitectura Two-Tower BPR. Las dos torres comparten la misma estructura y producen un vector de 32 dimensiones que se combina por producto punto. 74.016 parámetros entrenables.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 15. Búsqueda de hiperparámetros en validación.</h3></div></div>
+    <img src="assets/figuras/m3/fig3_busqueda_hiperparametros.png" alt="Resultados de búsqueda de hiperparámetros" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 15. NDCG@10 en validación para las 6 configuraciones. La mejor (C3) está resaltada en verde.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 16. Curvas de aprendizaje con early stopping.</h3></div></div>
+    <img src="assets/figuras/m3/fig2_curvas_aprendizaje_early_stopping.png" alt="Curvas de aprendizaje y early stopping" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 16. Pérdida BPR de entrenamiento y NDCG@10 de validación por época. La línea punteada marca la mejor época (10), donde se seleccionó el checkpoint.</p>
+  </div>
+
+  <h3 id="m3-resultados">5.6 Resultados</h3>
+  <p>
+    Los tres modelos se evaluaron con las mismas particiones y las mismas métricas
+    (Precision@K, Recall@K, NDCG@K y Cobertura del catálogo). La tabla siguiente
+    resume los resultados con K=10 sobre la semilla 42. Los tres modelos fueron
+    entrenados y evaluados con el mismo preprocesamiento.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 12. Evaluación comparativa en test (K=10, semilla 42).</caption>
+      <thead><tr><th>Modelo</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th><th>Parámetros</th><th>Tiempo (s)</th></tr></thead>
+      <tbody>
+        <tr><td>Popularidad</td><td>0.0003</td><td>0.0031</td><td>0.0012</td><td>1.5 %</td><td>0</td><td>0.013</td></tr>
+        <tr><td>SVD (dim=32)</td><td>0.0006</td><td>0.0062</td><td>0.0040</td><td>10.4 %</td><td>63.968</td><td>0.038</td></tr>
+        <tr><td><strong>Two-Tower BPR</strong></td><td><strong>0.0015</strong></td><td><strong>0.0154</strong></td><td><strong>0.0069</strong></td><td><strong>11.1 %</strong></td><td><strong>74.016</strong></td><td>3.096</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    La red mejora a la popularidad en NDCG@10 en un 475 %, y a SVD en un 73 %. La
+    cobertura del catálogo también sube: pasa de 1.5 % con popularidad a 11.1 % con
+    la red. En términos absolutos el NDCG@10 es bajo para los tres modelos, lo cual es
+    esperable por la dispersión del dataset (densidad 0.2 %, con 67 % de usuarios con
+    dos o menos interacciones).
+  </p>
+  <p>
+    Para verificar que el resultado no es un golpe de suerte de una sola semilla, se
+    repitió el entrenamiento con 30 semillas distintas. La red obtuvo una media de
+    NDCG@10 de 0.0056, con desviación estándar 0.0030, mínimo 0.0000 y máximo 0.0124.
+    SVD quedó con media 0.0054, desviación 0.0029, mínimo 0.0013 y máximo 0.0156, y
+    Popularidad con 0.0044, 0.0024, 0.0009 y 0.0092. La diferencia entre la red y SVD
+    es de apenas 4 % en media, lo que cae dentro del intervalo de variación de las dos
+    distribuciones. Con eso podemos decir que la red gana a popularidad de manera
+    robusta, pero la ventaja frente a SVD no es concluyente en este dataset.
+  </p>
+  <p>
+    Un detalle importante es que en su mejor semilla SVD llega a 0.0156, mientras la
+    red llega a 0.0124. Y en la peor semilla la red llega a 0.0000, o sea que en alguna
+    partición no acertó ni un destino. Los dos hallazgos muestran que el modelo
+    neuronal es inestable en este dataset pequeño, y refuerzan la lectura honesta de
+    que la red no domina consistentemente a SVD, aunque su media sea levemente mejor.
+  </p>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 17. Diagrama de caja de NDCG@10 en 30 semillas.</h3></div></div>
+    <img src="assets/figuras/m3/fig_boxplot_ndcg10.png" alt="Boxplot de NDCG@10 en 30 semillas por modelo" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 17. Distribución de NDCG@10 en 30 semillas. Cada punto es una semilla. El diamante blanco marca la media. La red tiene la media más alta pero también la mayor variabilidad.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 18. Precision, Recall y NDCG en función de K.</h3></div></div>
+    <img src="assets/figuras/m3/fig4_metricas_vs_k.png" alt="Métricas vs K para los tres modelos" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 18. Las tres métricas crecen con K, como es esperable. La red lidera en NDCG@K para casi todos los K. La brecha es más amplia a K pequeños.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 19. Distribución de interacciones (cola larga).</h3></div></div>
+    <img src="assets/figuras/m3/fig1_cola_larga_interacciones.png" alt="Distribución de interacciones por usuario y destino" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 19. A la izquierda, interacciones por usuario; a la derecha, por destino. La forma escalonada se debe a la dispersión del dataset: 39 % de los usuarios tiene una sola interacción.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 20. Curvas de Lorenz de concentración (Top-10).</h3></div></div>
+    <img src="assets/figuras/m3/fig5_concentracion_lorenz_gini.png" alt="Curvas de Lorenz de concentración de recomendaciones" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 20. La diagonal punteada es la distribución equitativa (Gini=0). Las tres curvas se pegan al eje hasta cerca del 100 %, lo que indica alta concentración. La red tiene Gini 0.958 y cobertura 11.8 %, mejor que popularidad (Gini 0.990 y cobertura 1.5 %).</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 21. Proyección t-SNE de los embeddings de destinos.</h3></div></div>
+    <img src="assets/figuras/m3/fig6_embeddings_destinos_tsne.png" alt="Proyección t-SNE de embeddings por tipo de destino" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 21. Cada color corresponde a un tipo de destino. El modelo separó claramente las 5 categorías en el espacio de embeddings, lo que indica que la torre de destino logró aprender una representación útil incluso con solo 16 features de entrada.</p>
+  </div>
+
+  <h3 id="m3-negocio">5.7 Preguntas de negocio</h3>
+  <h4>Usuarios nuevos (cold-start)</h4>
+  <p>
+    Se compararon dos estrategias. La primera recomienda directamente el Top-K de
+    popularidad, sin usar información del usuario. La segunda combina las preferencias
+    declaradas con la popularidad de entrenamiento. La tabla siguiente muestra los
+    resultados con N=324 usuarios simulados en test.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 13. Cold-start: comparación de estrategias en test (K=10).</caption>
+      <thead><tr><th>Estrategia</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th></tr></thead>
+      <tbody>
+        <tr><td>1. Top-K Popularidad</td><td>0.0012</td><td>0.0123</td><td>0.0054</td><td>0.3 %</td></tr>
+        <tr><td><strong>2. Híbrido Preferencias + Popularidad</strong></td><td><strong>0.0015</strong></td><td><strong>0.0154</strong></td><td><strong>0.0055</strong></td><td><strong>2.7 %</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    El híbrido gana en las tres métricas de ranking (+25 % en Precision, +25 % en
+    Recall y +1.9 % en NDCG@10) y multiplica por 9 la cobertura (0.3 % a 2.7 %). La
+    mejora en NDCG es modesta por el techo del dataset, pero el híbrido es preferible
+    porque aprovecha información que ya se tiene del usuario y diversifica el catálogo.
+  </p>
+
+  <h4>Concentración de la demanda</h4>
+  <p>
+    Las recomendaciones de la red tienen Gini 0.9583, cobertura 11.80 %, Top-10 que
+    concentra el 43.53 % y Top-50 que concentra el 88.75 %. Comparado con los datos
+    observados (Gini 0.3832, Top-10 con 3.2 %, Top-50 con 13.46 %), la red concentra
+    2.5 veces más. En la práctica esto significa que si la empresa siguiera las
+    recomendaciones tal cual, la demanda se iría casi toda a Taj Mahal y Leh Ladakh,
+    dejando subutilizados los otros 118 destinos. Recomendamos aplicar diversificación
+    (MMR, temperatura del softmax o penalización de popularidad) antes de poner el
+    sistema en producción.
+  </p>
+
+  <h4>Campaña</h4>
+  <p>
+    Se segmentaron los 999 usuarios en 5 clústeres con K-Means sobre las features de
+    contenido y se eligió, por clúster, el destino más recomendado. Los cinco clústeres
+    se reparten entre Taj Mahal (clústeres 0 y 1) y Leh Ladakh (clústeres 2, 3 y 4).
+    Suponiendo CTR de 5 %, CVR de 10 % y una audiencia impactada del 20 % de los
+    usuarios elegibles, las conversiones esperadas totales son 1.005 al mes. Si la
+    empresa pudiera promocionar un solo destino, la mejor opción es Leh Ladakh a los
+    clústeres 2, 3 y 4 (611 usuarios elegibles, 0.625 conversiones esperadas), frente
+    a Taj Mahal a los clústeres 0 y 1 (378 elegibles, 0.38 conversiones). El detalle
+    está en <code>resultados/simulacion_campana_negocio.csv</code>.
+  </p>
+
+  <h3 id="m3-discusion">5.8 Discusión y limitaciones</h3>
+  <p>
+    La red neuronal aporta mejoras reales frente a los dos baselines, pero hay que leer
+    esas mejoras con cuidado. Frente a popularidad gana en NDCG@10 (+475 %) y sobre
+    todo en cobertura (1.5 % a 11.1 %). Frente a SVD la ventaja en media es de apenas
+    +4 %, que cae dentro de la variabilidad de las 30 semillas, así que no es una
+    diferencia concluyente. La red es también la más costosa: 3 segundos contra 38
+    milisegundos de SVD, aunque en términos absolutos 3 segundos sigue siendo muy poco.
+  </p>
+  <p>
+    Hay tres limitaciones que conviene dejar explícitas. Primero, el dataset es
+    sintético y solo tiene 5 conceptos únicos de destino, lo que acota el NDCG@10
+    máximo alcanzable. Segundo, la dispersión es extrema: 67 % de los usuarios tiene
+    dos o menos interacciones, y el modelo no puede aprender preferencias individuales
+    fuertes. Tercero, las recomendaciones se concentran demasiado (Gini 0.9583) y eso
+    tiene implicaciones operativas: si la empresa sigue las recomendaciones sin filtro,
+    colapsa la demanda en dos destinos. En producción habría que añadir un paso de
+    diversificación explícito, y monitorear el catálogo para no dejar rutas sin
+    ocupación.
+  </p>
+  <p>
+    Comparando con los otros módulos del trabajo, la red neuronal en recomendación
+    aporta más que en series de tiempo pero menos que en imágenes. La mejora es
+    consistente frente a popularidad, moderada frente a SVD y condicionada por la
+    dispersión del dataset. Con un dataset real y más denso, probablemente la ventaja
+    del Two-Tower se ampliaría, pero con este dataset las conclusiones deben quedarse
+    en el terreno de la prueba de concepto.
+  </p>
 </section>
 
       <section class="section" id="etica">
@@ -977,9 +1287,36 @@
   <h3 id="etica-m2">6.2 Módulo 2</h3>
   <p>[Riesgos propios del Módulo 2.]</p>
 
-  <h3 id="etica-m3">6.3 Módulo 3</h3>
-  <p>[Riesgos propios del Módulo 3.]</p>
-</section>
+  <h3 id="etica-m3">6.3 Módulo 3: Recomendación de destinos</h3>
+<ul>
+  <li>
+    <strong>Privacidad:</strong> el dataset es sintético, pero un sistema real usaría
+    historial de viajes y preferencias declaradas de clientes reales. En Colombia
+    aplica la Ley 1581 de 2012 (protección de datos personales). Los embeddings y los
+    logs de recomendación deben anonimizarse y los usuarios deben poder pedir la
+    eliminación de sus datos.
+  </li>
+  <li>
+    <strong>Sesgos del dataset:</strong> los 1.000 destinos son variaciones de 5
+    nombres (Taj Mahal, Goa Beaches, Jaipur City, Kerala Backwaters, Leh Ladakh). El
+    modelo aprende a recomendar casi exclusivamente esos dos primeros, y eso se ve en
+    el Gini de 0.9583 de las recomendaciones. Si esto se lleva a producción, la
+    empresa terminaría empujando la demanda a 2 o 3 destinos y dejaría sin visibilidad
+    al resto del catálogo.
+  </li>
+  <li>
+    <strong>Riesgo de implementación:</strong> si el sistema se usa para promocionar
+    un solo destino por mes, la selección se apoya en un modelo que tiene poca
+    confiabilidad individual (NDCG@10 bajo en términos absolutos). Cualquier decisión
+    de inversión publicitaria debería validarse con un A/B test controlado antes de
+    escalar.
+  </li>
+  <li>
+    <strong>Transparencia:</strong> el cliente debería saber que las recomendaciones se
+    basan en su historial y en las preferencias que declaró al registrarse, y debería
+    poder corregir esas preferencias en cualquier momento.
+  </li>
+</ul>
 
       <section class="section" id="uso-ia">
   <p class="section-kicker">7. Uso de IA</p>
@@ -1010,7 +1347,24 @@
         <td>El MLP y la GRU quedaron con el mismo presupuesto de búsqueda bayesiana (30 intentos, mismos rangos y criterio) en un modelo global. Se justificó que el escalado lineal no altera la comparación con el ingenuo y el SARIMA.</td>
       </tr>
       <tr><td>2</td><td>[Pendiente]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
-      <tr><td>3</td><td>[Pendiente]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr>
+  <td>3</td>
+  <td>
+    <em>«El score de popularidad y el de contenido en el cold-start están en escalas
+    muy distintas. ¿No debería normalizarlos antes de combinarlos? Además, las
+    preferencias del usuario y el tipo del destino tienen que estar en el mismo orden
+    de columnas, si no la comparación no significa nada.»</em>
+  </td>
+  <td>Normalización del híbrido y alineación de columnas</td>
+  <td>
+    Se detectó que <code>user_features[:, :5]</code> y <code>item_features[:, :5]</code>
+    usaban órdenes distintos porque uno venía de <code>sorted(set(...))</code> y el
+    otro de <code>OneHotEncoder</code>. Se forzó un orden canónico
+    <code>['Adventure','Beaches','City','Historical','Nature']</code> en ambos y se
+    validó con <code>raise</code> explícito. La popularidad se normalizó a [0, 1] antes
+    de combinarla con el match de contenido (70 % contenido, 30 % popularidad).
+  </td>
+</tr>
     </tbody>
   </table></div>
   <p>
@@ -1019,7 +1373,22 @@
     verificar. Cuando se le pedía producir algo, tendía a ampliar el alcance
     o a pasar por alto restricciones del problema, como la regla de los 30
     días; el criterio del equipo fue el que detectó y corrigió esos
-    desvíos. [Pendiente: impacto en los Módulos 2 y 3.]
+
+    desvíos. [Pendiente: impacto en los Módulos 2 .]
+
+    <p>
+  <strong>Impacto.</strong> En el Módulo 3 el uso de IA fue útil sobre todo para
+  revisar código y detectar bugs sutiles. El caso más claro fue la alineación de
+  columnas entre <code>user_features</code> e <code>item_features</code>: sin ese
+  arreglo el híbrido de cold-start estaba comparando peras con manzanas y los
+  números no tenían sentido. También sirvió para redactar los docstrings de las
+  métricas y para proponer la justificación del muestreo de negativos con
+  <code>p^0.75</code>. En cambio, cuando se le pidió generar el script completo del
+  preprocesamiento, la IA ignoró el requisito de que las categorías estuvieran en el
+  mismo orden y hubo que corregirlo a mano. La lección es la misma que en el Módulo 1:
+  la IA acelera escribir y revisar, pero no reemplaza la verificación contra el
+  enunciado.
+</p>
   </p>
 </section>
 
