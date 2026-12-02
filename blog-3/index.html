@@ -431,18 +431,21 @@
     el efecto se repite en cada año. H6 se confirma si la demanda con
     restricciones es al menos 10 % menor, crece al menos 10 % en 2022 y
     varía menos de 10 % en el primer semestre de 2023. Si solo se cumple
-    una parte, el resultado es parcial. La Tabla 5 resume los resultados;
+    una parte, el resultado es parcial. Esto se evalúa en cada ruta, y el
+    veredicto global es «confirmada» si la confirma al menos la mitad de las
+    216 rutas, «parcial» si la mitad o más la confirman total o parcialmente,
+    y «rechazada» en otro caso. La Tabla 5 resume los resultados;
     los factores × son la razón de medianas frente a los días comparables.
   </p>
   <div class="table-wrap"><table><caption>Tabla 5. Hipótesis, rutas que la confirman y veredicto. Fuente: elaboración propia (<code>resultados/descriptivo/hipotesis_resumen.csv</code>).</caption>
         <thead><tr><th>Id</th><th>Hipótesis: la demanda…</th><th>Se compara con</th><th>Rutas que la confirman</th><th>Veredicto</th></tr></thead>
         <tbody>
           <tr><td>H1</td><td>es mayor viernes y domingo que martes y miércoles</td><td>Los demás días de semanas normales</td><td>26 / 216 (71 parciales)</td><td>Rechazada: efecto ×1,03</td></tr>
-          <tr><td>H2</td><td>sube en la salida y el retorno de un puente; el festivo aislado se parece a un domingo</td><td>Los mismos días de semanas normales cercanas</td><td>90 / 216 en salida y retorno a la vez (122 en la salida, ×1,24; 119 en el retorno, ×1,28)</td><td>Parcial: los puentes sí suben la demanda, pero el festivo aislado no se parece a un domingo (0,76 de un domingo)</td></tr>
+          <tr><td>H2</td><td>sube en la salida y el retorno de un puente; el festivo aislado se parece a un domingo</td><td>Los mismos días de semanas normales cercanas</td><td>90 / 216 en salida y retorno a la vez (122 en la salida, ×1,24; 119 en el retorno, ×1,28)</td><td>Parcial: cada efecto por separado lo confirma más de la mitad de las rutas, pero los dos a la vez solo 90. Aparte, el festivo aislado no se parece a un domingo (0,76 de un domingo)</td></tr>
           <tr><td>H3</td><td>sube en los recesos escolares (mitad de año, Semana Santa y octubre)</td><td>Días normales del mismo año</td><td>112 / 216 (79 parciales)</td><td>Confirmada: ×1,21</td></tr>
-          <tr><td>H4</td><td>sube miércoles y jueves santo (salida) y domingo de Pascua (retorno)</td><td>Los mismos días de semanas normales cercanas</td><td>51 / 216 en los tres días (miércoles 159, ×1,93; jueves 60, ×1,01; domingo 171, ×2,03)</td><td>Parcial: la salida se concentra el miércoles, no el jueves</td></tr>
-          <tr><td>H5</td><td>sube del 15 de diciembre al 15 de enero y cae el 25 de diciembre y el 1 de enero</td><td>Días normales de noviembre y febrero</td><td>64 / 216 en los tres efectos (temporada 148, ×1,35; 25 dic 131, ×0,67; 1 ene 139, ×0,52)</td><td>Confirmada en cada componente; parcial en conjunto</td></tr>
-          <tr><td>H6</td><td>estuvo deprimida por las restricciones de 2021, creció en 2022 y se estabilizó en 2023</td><td>Los mismos meses del año anterior</td><td>92 / 216 (121 parciales)</td><td>Parcial: restricciones ×0,59 frente a 2022; 2022/2021 ×1,38; S1 2023 / S1 2022 ×1,07</td></tr>
+          <tr><td>H4</td><td>sube miércoles y jueves santo (salida) y domingo de Pascua (retorno)</td><td>Los mismos días de semanas normales cercanas</td><td>51 / 216 en los tres días (miércoles 159, ×1,93; jueves 60, ×1,01; domingo 171, ×2,03)</td><td>Parcial: solo 51 rutas cumplen los tres días; la salida se concentra el miércoles, no el jueves</td></tr>
+          <tr><td>H5</td><td>sube del 15 de diciembre al 15 de enero y cae el 25 de diciembre y el 1 de enero</td><td>Días normales de noviembre y febrero</td><td>64 / 216 en los tres efectos (temporada 148, ×1,35; 25 dic 131, ×0,67; 1 ene 139, ×0,52)</td><td>Parcial: cada componente lo confirma más de la mitad de las rutas, pero los tres a la vez solo 64</td></tr>
+          <tr><td>H6</td><td>estuvo deprimida por las restricciones de 2021, creció en 2022 y se estabilizó en 2023</td><td>Los mismos meses del año anterior</td><td>92 / 216 (121 parciales)</td><td>Parcial: en el agregado se cumplen las tres condiciones (restricciones ×0,59 frente a 2022; 2022/2021 ×1,38; S1 2023 / S1 2022 ×1,07), pero solo 92 rutas las cumplen todas</td></tr>
         </tbody>
       </table></div>
   <p>
@@ -633,7 +636,11 @@
     información hasta <code>t</code>. La prueba incluye los puentes de
     agosto, octubre y noviembre y la temporada de fin de año. El último
     origen solo puede evaluarse en sus primeros 4 días, porque los datos
-    terminan el 31 de diciembre.
+    terminan el 31 de diciembre. Los cuatro modelos leen la misma base
+    depurada, con las mismas 216 rutas, la misma imputación causal de
+    faltantes y las mismas filas excluidas como objetivo, y se evalúan con
+    las mismas particiones, orígenes y métricas, definidas en un único
+    módulo común del código (<code>src/comun.py</code>).
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 3. Particiones de entrenamiento, validación y prueba, y orígenes rodantes de prueba.</h3></div></div>
     <img src="assets/figuras/m1/f14_particiones.png" alt="Barra de tiempo 2021–2023 con los tres tramos y siete orígenes" style="width:100%;display:block;">
@@ -726,15 +733,18 @@
     modelos y reduce la pérdida cuantílica en todos, como muestra también la
     Figura 10. La Figura 7 muestra la variabilidad entre las 30 semillas: el
     MLP es mejor en promedio, pero más variable que la GRU, con una
-    desviación del MAE de 1,7 frente a 0,7.
+    desviación del MAE de 1,7 frente a 0,7. Aun la peor semilla de cada
+    red (MAE de 83,3 en el MLP y 84,7 en la GRU) supera al SARIMA (100,9).
   </p>
-  <div class="table-wrap"><table><caption>Tabla 10. Métricas agregadas de prueba. En las redes, media ± desviación de 30 semillas. Fuente: elaboración propia (<code>resultados/evaluacion/metricas_agregadas.csv</code>).</caption>
+  <div class="table-wrap"><table><caption>Tabla 10. Métricas agregadas de prueba. En las redes, media ± desviación de 30 semillas y, debajo, mejor / peor semilla; en la cobertura, la mejor es la más cercana a 0,90. Fuente: elaboración propia (<code>resultados/evaluacion/metricas_agregadas.csv</code>).</caption>
     <thead><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Cobertura P90 (original → recalibrada)</th><th>Pérdida cuantílica P90 (original → recalibrada)</th></tr></thead>
     <tbody>
       <tr><td>Ingenuo</td><td>108,4</td><td>236,9</td><td>1,219</td><td>0,864 → 0,913</td><td>31,3 → 27,7</td></tr>
       <tr><td>SARIMA</td><td>100,9</td><td>227,8</td><td>1,079</td><td>0,861 → 0,912</td><td>28,5 → 25,3</td></tr>
       <tr><td>MLP</td><td><strong>80,0 ± 1,7</strong></td><td><strong>177,8 ± 5,7</strong></td><td><strong>0,914 ± 0,012</strong></td><td>0,877 ± 0,007 → 0,909 ± 0,006</td><td><strong>23,8 ± 0,9 → 23,7 ± 0,8</strong></td></tr>
+      <tr style="font-size:0.88em;color:var(--muted, #666);"><td>&nbsp;&nbsp;mejor / peor</td><td>77,6 / 83,3</td><td>170,2 / 188,1</td><td>0,896 / 0,937</td><td>0,896 / 0,867 → 0,899 / 0,925</td><td>22,6 / 25,6 → 22,5 / 25,7</td></tr>
       <tr><td>GRU</td><td>83,1 ± 0,7</td><td>188,9 ± 1,5</td><td>0,937 ± 0,007</td><td>0,865 ± 0,007 → 0,900 ± 0,005</td><td>26,0 ± 0,3 → 25,1 ± 0,2</td></tr>
+      <tr style="font-size:0.88em;color:var(--muted, #666);"><td>&nbsp;&nbsp;mejor / peor</td><td>81,9 / 84,7</td><td>185,5 / 191,9</td><td>0,926 / 0,953</td><td>0,883 / 0,855 → 0,891 / 0,913</td><td>25,4 / 26,6 → 24,7 / 25,6</td></tr>
     </tbody>
   </table></div>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 7. Diagramas de caja del MAE de prueba en las 30 semillas; el ingenuo y el SARIMA aparecen como rombos de referencia.</h3></div></div>
