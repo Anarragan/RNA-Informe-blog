@@ -1236,7 +1236,7 @@
     <img src="assets/figuras/m3/fig0_arquitectura_twotower.png" alt="Diagrama de la arquitectura Two-Tower BPR con 74016 parámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
       Figura 16. Arquitectura Two-Tower BPR (74.016 parámetros entrenables). La red separa el procesamiento del cliente (torre izquierda: embedding de identidad + 10 variables de perfil) y del destino (torre derecha: embedding + 16 atributos del producto turístico), comprimiendo ambos en vectores normalizados de 32 dimensiones que se comparan mediante producto punto (similitud coseno escalada), con un total de 74.016 parámetros entrenables. 
-      Esta separación tiene un impacto directo en velocidad y costos de infraestructura: en producción, la empresa puede precalcular y almacenar una sola vez los vectores de los 1.000 destinos y calcular en milisegundos la afinidad cuando un cliente abre la aplicación. Además, al combinar identidad con atributos del perfil, la plataforma puede recomendar destinos tanto a viajeros frecuentes como a usuarios recién registrados sin detener el servicio.
+      Esta separación tiene un impacto directo en velocidad y costos de infraestructura: en producción, la empresa puede precalcular y almacenar una sola vez los vectores de los 1.000 destinos y calcular en milisegundos la afinidad cuando un cliente abre la aplicación. Además, al combinar identidad con atributos del perfil, la plataforma puede recomendar destinos tanto a viajeros frecuentes como a usuarios recién registrados sin detener el servicio. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1245,8 +1245,7 @@
     <img src="assets/figuras/m3/fig3_busqueda_hiperparametros.png" alt="Resultados de búsqueda de hiperparámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
       Figura 17. Desempeño de ordenamiento en validación para las 6 configuraciones evaluadas. De las seis configuraciones evaluadas, C3 (embedding de 32, tasa de aprendizaje 0,003 y dropout de 0,25) logra el mayor desempeño en validación (0,01486). Al duplicar el tamaño del embedding a 64 (C6, 164.416 parámetros) el rendimiento cae a 0,00846, mientras que reducir demasiado la capacidad (C2, embedding 16 y tasa 0,001) impide que el modelo aprenda (0,00000).
-
-     En catálogos turísticos con pocos viajes por cliente, una red más grande no vende más: aumentar el tamaño del modelo por encima de 32 dimensiones provoca que la red memorice casos aislados en lugar de detectar patrones comerciales generalizables. Calibrar la arquitectura en C3 garantiza el máximo acierto posible sin desperdiciar memoria ni tiempo de cómputo en servidores.
+      En catálogos turísticos con pocos viajes por cliente, una red más grande no vende más: aumentar el tamaño del modelo por encima de 32 dimensiones provoca que la red memorice casos aislados en lugar de detectar patrones comerciales generalizables. Calibrar la arquitectura en C3 garantiza el máximo acierto posible sin desperdiciar memoria ni tiempo de cómputo en servidores. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1256,8 +1255,7 @@
     <p class="table-note">
       Figura 18. Evolución de la pérdida BPR de entrenamiento y de la métrica de validación por
       época. La pérdida de entrenamiento (línea roja) desciende de forma continua desde 0,74 hasta 0,35 en la época 16, pero la métrica de validación (línea oscura) alcanza su pico máximo en la época 9 (~0,0205) y a partir de ahí se desploma hasta 0,000 en la época 13.
-
-      Si el equipo técnico entrenara el modelo hasta agotar las 16 épocas guiándose solo por el error interno, desplegaría un recomendador memorizado incapaz de acertar ante nuevos comportamientos de compra. La parada temprana en la época 9 actúa como un seguro de calidad operativo: congela el modelo exactamente en el punto donde mejor generaliza hacia clientes futuros.
+      Si el equipo técnico entrenara el modelo hasta agotar las 16 épocas guiándose solo por el error interno, desplegaría un recomendador memorizado incapaz de acertar ante nuevos comportamientos de compra. La parada temprana en la época 9 actúa como un seguro de calidad operativo: congela el modelo exactamente en el punto donde mejor generaliza hacia clientes futuros. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1309,8 +1307,7 @@
     <p class="table-note">
       Figura 19. Distribución de la métrica de ordenamiento en prueba en 30 semillas (el rombo
       blanco marca la media). Al repetir la evaluación en 30 particiones distintas, Two-Tower BPR obtiene la mediana y la media más altas (rombo blanco en 0,0056), superando consistentemente a Popularidad (0,0044), pero presenta una caja más ancha y un mínimo que toca 0,0000, solapándose con SVD (media 0,0054 y un pico aislado de 0,0156).
-
-     Este gráfico obliga a tomar una decisión gerencial prudente: aunque la red neuronal logra el mejor promedio y habilita recomendaciones personalizadas en arranque en frío, su desempeño oscila cuando el historial por usuario es extremadamente escaso. En la operación real, esto significa que la red no debe reemplazar a ciegas los sistemas actuales con los datos sintéticos disponibles; requiere validación mediante pruebas A/B con reservas reales antes de asumir todo el tráfico comercial.
+      Este gráfico obliga a tomar una decisión gerencial prudente: aunque la red neuronal logra el mejor promedio y habilita recomendaciones personalizadas en arranque en frío, su desempeño oscila cuando el historial por usuario es extremadamente escaso. En la operación real, esto significa que la red no debe reemplazar a ciegas los sistemas actuales con los datos sintéticos disponibles; requiere validación mediante pruebas A/B con reservas reales antes de asumir todo el tráfico comercial. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1318,9 +1315,9 @@
     <div class="chart-head"><div><h3>Figura 20. Precision, Recall y NDCG en función de la longitud de lista K.</h3></div></div>
     <img src="assets/figuras/m3/fig4_metricas_vs_k.png" alt="Métricas vs K para los tres modelos" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 20. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de K=1 a
-      K=20. Al ampliar el número de destinos mostrados ($K$) de 1 a 20, tanto Recall@K como NDCG@K crecen de manera sostenida en los tres modelos, y la curva verde de Two-Tower BPR mantiene una ventaja clara sobre SVD y Popularidad a partir de $K = 10$.
-      Traduce una métrica matemática en una decisión de diseño de producto (UX): mostrar solo 3 o 5 destinos en la pantalla principal limita drásticamente la probabilidad de coincidir con el interés del viajero. Configurar la vitrina principal con 10 tarjetas visibles (y un botón de «Explorar más» hasta 20 opciones) maximiza la tasa de descubrimiento sin saturar visualmente al cliente en dispositivos móviles.
+      Figura 20. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de \(K=1\) a
+      \(K=20\). Al ampliar el número de destinos mostrados (\(K\)) de 1 a 20, tanto Recall@K como NDCG@K crecen de manera sostenida en los tres modelos, y la curva verde de Two-Tower BPR mantiene una ventaja clara sobre SVD y Popularidad a partir de \(K = 10\).
+      Traduce una métrica matemática en una decisión de diseño de producto (UX): mostrar solo 3 o 5 destinos en la pantalla principal limita drásticamente la probabilidad de coincidir con el interés del viajero. Configurar la vitrina principal con 10 tarjetas visibles (y un botón de «Explorar más» hasta 20 opciones) maximiza la tasa de descubrimiento sin saturar visualmente al cliente en dispositivos móviles. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1329,8 +1326,7 @@
     <img src="assets/figuras/m3/fig5_concentracion_lorenz_gini.png" alt="Curvas de Lorenz de concentración de recomendaciones" style="width:100%; margin-top:12px;">
     <p class="table-note">
       Figura 21. Desigualdad en la exposición del catálogo. Las tres curvas se mantienen pegadas al eje horizontal hasta superar el 88 % del catálogo y suben de forma vertical al final. Popularidad concentra todas sus recomendaciones en apenas el 1,5 % de los destinos (Gini = 0,990), mientras que Two-Tower BPR amplía la cobertura casi ocho veces hasta el 11,8 %, pero mantiene un índice de desigualdad muy alto (Gini = 0,958).
-
-      Este es el hallazgo más crítico para el área de operaciones: aunque la red diversifica mucho más que un ranking genérico, sigue concentrando casi toda la visibilidad comercial en menos del 12 % del catálogo (118 de 1.000 destinos). Si se publica sin filtros, el sistema provocaría sobreventa y congestión en los corredores más populares (Taj Mahal y Leh Ladakh) mientras deja 882 paquetes turísticos sin demanda. En producción es obligatorio añadir una regla de diversificación (reranking) que reparta la exposición según la disponibilidad real de cupos.
+      Este es el hallazgo más crítico para el área de operaciones: aunque la red diversifica mucho más que un ranking genérico, sigue concentrando casi toda la visibilidad comercial en menos del 12 % del catálogo (118 de 1.000 destinos). Si se publica sin filtros, el sistema provocaría sobreventa y congestión en los corredores más populares (Taj Mahal y Leh Ladakh) mientras deja 882 paquetes turísticos sin demanda. En producción es obligatorio añadir una regla de diversificación (reranking) que reparta la exposición según la disponibilidad real de cupos. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1339,8 +1335,8 @@
     <img src="assets/figuras/m3/fig6_embeddings_destinos_tsne.png" alt="Proyección t-SNE de embeddings por tipo de destino" style="width:100%; margin-top:12px;">
     <p class="table-note">
       Figura 22. Proyección bidimensional (t-SNE) de los vectores finales de la torre de destino
-      (n=200 por categoría). Al proyectar en dos dimensiones los vectores internos aprendidos por la torre de destino, los 1.000 paquetes se agrupan en cinco islas completamente separadas y compactas correspondientes a Adventure, Beach, City, Historical y Nature ($n = 200$ cada una).
-       Demuestra que la red neuronal entendió la estructura comercial del catálogo sin reglas manuales: incluso cuando un paquete turístico tiene pocas reservas históricas, el modelo sabe qué destinos son sustitutos temáticos entre sí. En la práctica, esto permite construir funcionalidades de alto valor comercial como «Destinos similares si este paquete está agotado» o campañas cruzadas por estilo de viaje.
+      (\(n=200\) por categoría). Al proyectar en dos dimensiones los vectores internos aprendidos por la torre de destino, los 1.000 paquetes se agrupan en cinco islas completamente separadas y compactas correspondientes a Adventure, Beach, City, Historical y Nature (\(n = 200\) cada una).
+      Demuestra que la red neuronal entendió la estructura comercial del catálogo sin reglas manuales: incluso cuando un paquete turístico tiene pocas reservas históricas, el modelo sabe qué destinos son sustitutos temáticos entre sí. En la práctica, esto permite construir funcionalidades de alto valor comercial como «Destinos similares si este paquete está agotado» o campañas cruzadas por estilo de viaje. Fuente: elaboración propia.
     </p>
   </div>
 
