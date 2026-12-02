@@ -34,15 +34,21 @@
 
         <div class="hero-actions">
         <a class="button button-primary"
-            href="URL_DEL_REPOSITORIO"
+            href="https://github.com/Anarragan/RNA-Trabajo3-Series-de-tiempo-imagenes-recomendacion"
             target="_blank" rel="noopener noreferrer">
             Repositorio ↗
         </a>
 
         <a class="button button-ghost"
-            href="URL_DE_LA_APLICACION"
+            href="https://rutaradar.streamlit.app/"
             target="_blank" rel="noopener noreferrer">
             Aplicación web ↗
+        </a>
+
+        <a class="button button-ghost"
+            href="URL_VIDEO_PROMOCIONAL"
+            target="_blank" rel="noopener noreferrer">
+            Video promocional ↗
         </a>
 
         <details class="video-dropdown">
@@ -107,8 +113,23 @@
     que integra análisis de series de tiempo, imágenes y recomendación.
     </p>
 
+  <p>
+    En el pronóstico de demanda se estimaron los pasajeros diarios de 216
+    rutas intermunicipales para los 30 días siguientes, con datos de la
+    Superintendencia de Transporte de 2021 a 2023. Un perceptrón multicapa
+    global, que recibe la historia reciente y el calendario de festivos y
+    temporadas, redujo el error absoluto medio 21 % frente a un SARIMA y
+    26 % frente al pronóstico ingenuo, con resultados estables en 30
+    semillas. La mejora es de 16 % en días normales y llega a 31 % en la
+    temporada de fin de año. Planear la flota con el percentil 90
+    recalibrado deja menos del 1 % de los pasajeros sin atender, exige 59 %
+    más vehículos que el pronóstico puntual y 2,5 conductores por vehículo,
+    y la temporada de fin de año requiere 68 % más vehículos que una semana
+    normal, que conviene cubrir con convenios y arriendo en lugar de flota
+    propia.
+  </p>
+
     <ol>
-        <li><strong>Series de tiempo:</strong> [resultado clave del módulo].</li>
         <li><strong>Imágenes:</strong> [resultado clave del módulo].</li>
         <li><strong>Recomendación:</strong> [resultado clave del módulo].</li>
         <li><strong>Integración:</strong> [resultado clave del sistema integrado].</li>
@@ -129,11 +150,20 @@
     propuesta de inteligencia artificial para el transporte.
   </p>
 
+  <p>
+    El primer módulo responde cuántas personas viajarán en cada ruta durante
+    los próximos 30 días y, con esa respuesta, cuántos vehículos y
+    conductores necesita la empresa. Un pronóstico que se queda corto deja
+    pasajeros en la terminal y uno que se pasa deja vehículos y conductores
+    ociosos. La demanda depende sobre todo del calendario, con sus puentes,
+    Semana Santa, recesos escolares y fin de año, y está limitada por la
+    oferta disponible. Por eso se comparan redes neuronales que reciben el
+    calendario futuro con modelos clásicos de series de tiempo, y el
+    pronóstico se traduce en decisiones de flota, conductores y temporada
+    alta.
+  </p>
+
   <ul>
-    <li>
-      <strong>Series de tiempo:</strong> analizar datos registrados a lo largo
-      del tiempo para estimar la evolución futura de variables relevantes.
-    </li>
     <li>
       <strong>Imágenes:</strong> extraer información visual útil para apoyar
       tareas relacionadas con la seguridad en el transporte.
@@ -157,13 +187,14 @@
   <h2>Fundamentación matemática.</h2>
 
   <p>
-    Esta sección presenta conceptos compartidos por los módulos. En las
+    Esta sección presenta conceptos compartidos por los módulos; la Tabla 1
+    resume las funciones de activación. En las
     secciones específicas se hará referencia a estos fundamentos cuando
     corresponda, sin volver a desarrollarlos.
   </p>
 
   <h3 id="neurona">2.1 Neurona artificial</h3>
-  <p>Una neurona combina sus entradas linealmente y aplica una función no lineal:</p>
+  <p>Una neurona combina sus entradas linealmente y aplica una función no lineal (Goodfellow et al., 2016):</p>
   <div class="formula-box"><div class="formula-label">Neurona artificial</div><div class="math">\[a=\mathbf{w}^{\top}\mathbf{x}+b,\qquad h=\phi(a)\]</div></div>
   <p>
     donde \(\mathbf{x}\) son las entradas, \(\mathbf{w}\) los pesos, \(b\) el
@@ -172,7 +203,7 @@
   </p>
 
   <h3 id="activaciones">2.2 Funciones de activación utilizadas</h3>
-  <div class="table-wrap"><table><caption>Funciones de activación, derivadas y uso.</caption>
+  <div class="table-wrap"><table><caption>Tabla 1. Funciones de activación, derivadas y uso. Fuente: elaboración propia a partir de Goodfellow et al. (2016).</caption>
     <thead><tr><th>Función</th><th>Fórmula</th><th>Derivada</th><th>Uso</th></tr></thead>
     <tbody>
       <tr><td>ReLU</td><td>\(\max(0,a)\)</td><td>\(1\) si \(a&gt;0\); \(0\) en otro caso</td><td>Capas ocultas densas</td></tr>
@@ -187,7 +218,7 @@
   </p>
 
   <h3 id="backpropagation">2.3 Backpropagation</h3>
-  <p>Dada una pérdida \(\mathcal{L}\), el gradiente se propaga desde la salida hacia atrás con la regla de la cadena:</p>
+  <p>Dada una pérdida \(\mathcal{L}\), el gradiente se propaga desde la salida hacia atrás con la regla de la cadena (Rumelhart et al., 1986):</p>
   <div class="formula-box"><div class="formula-label">Regla de la cadena por capas</div>
     <div class="math">\[\boldsymbol{\delta}^{(L)}=\frac{\partial\mathcal{L}}{\partial\mathbf{a}^{(L)}},\qquad \boldsymbol{\delta}^{(l)}=\big(W^{(l+1)}\big)^{\top}\boldsymbol{\delta}^{(l+1)}\odot\phi'\big(\mathbf{a}^{(l)}\big),\qquad \frac{\partial\mathcal{L}}{\partial W^{(l)}}=\boldsymbol{\delta}^{(l)}\big(\mathbf{h}^{(l-1)}\big)^{\top}\]</div>
   </div>
@@ -198,7 +229,7 @@
   </p>
 
   <h3 id="optimizadores">2.4 Optimizador: Adam y AdamW</h3>
-  <p>Con gradiente \(g_t\) y tasa de aprendizaje \(\eta\):</p>
+  <p>Adam (Kingma y Ba, 2015) y AdamW (Loshchilov y Hutter, 2019) actualizan los parámetros con gradiente \(g_t\) y tasa de aprendizaje \(\eta\):</p>
   <div class="formula-box"><div class="formula-label">Momentos y corrección de sesgo</div>
     <div class="math">\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\]</div>
     <div class="math">\[\hat m_t=\frac{m_t}{1-\beta_1^{t}},\qquad \hat v_t=\frac{v_t}{1-\beta_2^{t}}\]</div>
@@ -221,7 +252,7 @@
   <div class="formula-box"><div class="formula-label">Decaimiento de pesos</div>
     <div class="math">\[\mathcal{L}_{\text{reg}}=\mathcal{L}+\frac{\lambda}{2}\lVert\theta\rVert^2,\qquad \theta\leftarrow\theta-\eta\,(\nabla\mathcal{L}+\lambda\theta)\]</div>
   </div>
-  <p><strong>Dropout.</strong> Durante el entrenamiento apaga al azar una fracción \(p\) de las neuronas:</p>
+  <p><strong>Dropout.</strong> Durante el entrenamiento apaga al azar una fracción \(p\) de las neuronas (Srivastava et al., 2014):</p>
   <div class="formula-box"><div class="formula-label">Dropout invertido</div>
     <div class="math">\[\tilde{\mathbf{h}}=\frac{\mathbf{r}\odot\mathbf{h}}{1-p},\qquad r_i\sim\text{Bernoulli}(1-p)\]</div>
   </div>
@@ -262,10 +293,10 @@
     de operaciones, junto con el área de talento humano. Cada 30 días, en un
     día <code>t</code>, se emite el pronóstico para los días <code>t+1</code>
     a <code>t+30</code> y con él se decide cuántos despachos programar,
-    cuántos vehículos asignar (propios, arrendados o por convenio) y cuántos
-    conductores programar. Solo puede usar información disponible en
+    cuántos vehículos asignar, sean propios, arrendados o por convenio, y
+    cuántos conductores programar. Solo puede usar información disponible en
     <code>t</code>: la demanda registrada hasta ese día y el calendario
-    futuro (festivos, puentes y temporadas), que se conoce con meses de
+    futuro de festivos, puentes y temporadas, que se conoce con meses de
     anticipación. Ninguna variable de los modelos depende de información
     posterior a <code>t</code>.
   </p>
@@ -280,10 +311,10 @@
     entre 49 y 51 terminales por mes, en 2024 enero no tiene registros, de
     febrero a octubre reportan entre 1 y 3 terminales y diciembre suma solo
     el 1,8 % de los pasajeros de diciembre de 2023. Incluirlos le enseñaría
-    al modelo una caída de demanda que no ocurrió. La Tabla 1 resume el
+    al modelo una caída de demanda que no ocurrió. La Tabla 2 resume el
     conjunto.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 1. Resumen del conjunto de datos. Fuente: elaboración propia con datos de la Superintendencia de Transporte.</caption>
+  <div class="table-wrap"><table><caption>Tabla 2. Resumen del conjunto de datos. Fuente: elaboración propia con datos de la Superintendencia de Transporte.</caption>
         <thead><tr><th>Aspecto</th><th>Datos originales</th><th>Base final</th></tr></thead>
         <tbody>
           <tr><td>Periodo</td><td>2021–2023</td><td>2021–2023 (1.095 días)</td></tr>
@@ -293,10 +324,28 @@
         </tbody>
       </table></div>
   <p>
-    [Pendiente: tabla con el significado de las 10 variables según el
-    diccionario del conjunto y las 5 inconsistencias encontradas, copiada de
-    la sección «Significado de las variables» del README del repositorio.]
+    La Tabla 3 resume el significado de cada variable según el diccionario
+    oficial del conjunto (Superintendencia de Transporte, s.f.) y lo que se
+    encontró en los datos. Cinco variables no coinciden con el diccionario.
+    Además, la ocupación observada es de solo 36–41 % de las sillas, lo que
+    sugiere que <code>DESPACHOS</code> cuenta también salidas con muy pocos
+    pasajeros reportados en origen.
   </p>
+  <div class="table-wrap"><table><caption>Tabla 3. Variables del conjunto: significado según el diccionario e inconsistencias encontradas. Fuente: elaboración propia a partir del diccionario de datos.gov.co.</caption>
+    <thead><tr><th>Variable</th><th>Significado según el diccionario</th><th>Lo que traen los datos</th><th>Inconsistencia</th></tr></thead>
+    <tbody>
+      <tr><td><code>TERMINAL</code></td><td>Sede de la terminal desde donde se realizan y reportan los despachos</td><td>Nombre de la terminal en texto</td><td>—</td></tr>
+      <tr><td><code>CLASE_VEHICULO</code></td><td>«Identificador numérico dado por el RUNT»</td><td>Texto: BUS, BUSETA, MICROBUS, CAMIONETA, CAMPERO, AUTOMOVIL</td><td>Sí: no es numérico</td></tr>
+      <tr><td><code>NIVEL_SERVICIO</code></td><td>«1 BASICO - CORRIENTE, 2 LUJO, 3 CORRIENTE DIRECTO»</td><td>Texto en lugar del código</td><td>Sí</td></tr>
+      <tr><td><code>MUNICIPIO_ORIGEN_RUTA</code></td><td>Código DIVIPOLA del municipio de origen</td><td>Código de 5 dígitos</td><td>—</td></tr>
+      <tr><td><code>MUNICIPIO_DESTINO_RUTA</code></td><td>«Código DIVIPOLA del departamento de destino»</td><td>Código de municipio de 5 dígitos</td><td>Sí: el diccionario dice departamento</td></tr>
+      <tr><td><code>FECHA_DESPACHO</code></td><td>Fecha del despacho, «DD/MM/YYYY»</td><td>«2023 Jan 01 12:00:00 AM»</td><td>Sí: otro formato, se convierte</td></tr>
+      <tr><td><code>HORA_DESPACHO</code></td><td>Hora en formato de 24 h</td><td>Entero de 0 a 23</td><td>—</td></tr>
+      <tr><td><code>TIPO_DESPACHO</code></td><td>«1 = origen, 2 = tránsito»</td><td>Texto ORIGEN / TRANSITO</td><td>Sí: texto en lugar del código</td></tr>
+      <tr><td><code>DESPACHOS</code></td><td>Número de vehículos que salen desde la terminal</td><td>Entero</td><td>—</td></tr>
+      <tr><td><code>PASAJEROS</code></td><td>Pasajeros que abordaron desde la terminal; en tránsito, solo los que abordaron en esa terminal</td><td>Entero; 3.557.597 filas de origen con 0 pasajeros</td><td>Se tratan como faltantes</td></tr>
+    </tbody>
+  </table></div>
 
   <h3 id="m1-series">3.2 Construcción de las series</h3>
   <p>
@@ -324,11 +373,11 @@
   <p>
     <strong>Atípicos.</strong> Se detectan con el puntaje z robusto (mediana
     y MAD, umbral 3,5) frente a hasta ocho días anteriores del mismo día de
-    la semana. Se marcan, pero conservan su valor original. La Tabla 2
+    la semana. Se marcan, pero conservan su valor original. La Tabla 4
     resume la calidad de los datos y la Figura 1 muestra las series
     resultantes.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 2. Calidad de los datos. Fuente: elaboración propia.</caption>
+  <div class="table-wrap"><table><caption>Tabla 4. Calidad de los datos. Fuente: elaboración propia.</caption>
         <thead><tr><th>Indicador</th><th>Cantidad</th></tr></thead>
         <tbody>
           <tr><td>Filas de origen (todas las rutas)</td><td>27.392.028</td></tr>
@@ -356,10 +405,10 @@
     el efecto se repite en cada año. H6 se confirma si la demanda con
     restricciones es al menos 10 % menor, crece al menos 10 % en 2022 y
     varía menos de 10 % en el primer semestre de 2023. Si solo se cumple
-    una parte, el resultado es parcial. La Tabla 3 resume los resultados;
-    los factores (×) son la razón de medianas frente a los días comparables.
+    una parte, el resultado es parcial. La Tabla 5 resume los resultados;
+    los factores × son la razón de medianas frente a los días comparables.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 3. Hipótesis, rutas que la confirman y veredicto. Fuente: elaboración propia (<code>resultados/descriptivo/hipotesis_resumen.csv</code>).</caption>
+  <div class="table-wrap"><table><caption>Tabla 5. Hipótesis, rutas que la confirman y veredicto. Fuente: elaboración propia (<code>resultados/descriptivo/hipotesis_resumen.csv</code>).</caption>
         <thead><tr><th>Id</th><th>Hipótesis: la demanda…</th><th>Se compara con</th><th>Rutas que la confirman</th><th>Veredicto</th></tr></thead>
         <tbody>
           <tr><td>H1</td><td>es mayor viernes y domingo que martes y miércoles</td><td>Los demás días de semanas normales</td><td>26 / 216 (71 parciales)</td><td>Rechazada: efecto ×1,03</td></tr>
@@ -386,25 +435,27 @@
     cierre de 2023. El perfil semanal es el de una ruta de retorno hacia la
     capital: el lunes es el día más alto, le sigue el domingo, y el jueves
     y el sábado son los más bajos. La componente anual muestra picos en
-    enero, Semana Santa, mitad de año y diciembre, y su amplitud (cerca de
-    ±2.000 pasajeros) supera a la semanal (entre ±500 y ±1.000).
+    enero, Semana Santa, mitad de año y diciembre, y su amplitud, cerca de
+    ±2.000 pasajeros, supera a la semanal, que va de ±500 a ±1.000.
   </p>
   <p>
-    <strong>Resultado.</strong> La demanda la determina el calendario
-    (puentes, Semana Santa, recesos escolares y fin de año) mucho más que el
-    día de la semana: H1 se rechaza, H3 se confirma y H2, H4, H5 y H6 se
+    <strong>Resultado.</strong> La demanda la determina el calendario,
+    con sus puentes, Semana Santa, recesos escolares y fin de año, mucho más
+    que el día de la semana: H1 se rechaza, H3 se confirma y H2, H4, H5 y H6 se
     confirman en parte. El fin de año sube alrededor de 35 %, con desplomes
     el 25 de diciembre y el 1 de enero. La demanda agregada muestra una
     recuperación fuerte en 2022 (+38 %) que se estabiliza en el primer
     semestre de 2023, aunque rutas como la de la Figura 2 decrecen en el
     segundo semestre. Esto justifica dar el calendario futuro como entrada
-    a los modelos y recalibrar el P90 por tipo de día (sección 3.5).
+    a los modelos y recalibrar el P90 por tipo de día, como se explica en
+    la sección 3.5.
   </p>
 
   <h3 id="m1-exogenas">3.4 Variables exógenas</h3>
   <p>
     Las variables exógenas son de calendario: festivos, temporadas y
-    eventos, y corresponden a las columnas de las hipótesis (Tabla 4). El
+    eventos, y corresponden a las columnas de las hipótesis, como resume
+    la Tabla 6. El
     día de la semana ya viene en la base, y la tendencia y la estacionalidad
     se obtienen de la fecha. Todas se conocen con más de 30 días de
     anticipación, salvo <code>restricciones_covid</code>: las restricciones
@@ -412,12 +463,12 @@
     para evaluar H6 y no entra a ningún modelo. Los archivos están en
     <code>data/externos/</code> del repositorio.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 4. Variables exógenas, fuente primaria y disponibilidad 30 días antes. Fuente: elaboración propia.</caption>
+  <div class="table-wrap"><table><caption>Tabla 6. Variables exógenas, fuente primaria y disponibilidad 30 días antes. Fuente: elaboración propia.</caption>
         <thead><tr><th>Información</th><th>Columnas</th><th>Hipótesis</th><th>Fuente primaria</th><th>¿Se conoce 30 días antes?</th></tr></thead>
         <tbody>
           <tr><td>Día de la semana</td><td><code>dia_semana</code></td><td>H1</td><td>Calendario</td><td>Sí</td></tr>
-          <tr><td>Festivos y puentes</td><td><code>festivo</code>, <code>puente</code>, <code>puente_salida</code>, <code>puente_retorno</code></td><td>H2</td><td>Código Sustantivo del Trabajo, art. 177, modificado por la Ley 51 de 1983 (<code>festivos_colombia.csv</code>)</td><td>Sí</td></tr>
-          <tr><td>Recesos escolares</td><td><code>receso_escolar</code></td><td>H3</td><td>Decreto 1373 de 2007 (receso de octubre) y calendarios académicos de las secretarías de educación (<code>temporadas_escolares.csv</code>)</td><td>Sí</td></tr>
+          <tr><td>Festivos y puentes</td><td><code>festivo</code>, <code>puente</code>, <code>puente_salida</code>, <code>puente_retorno</code></td><td>H2</td><td>Código Sustantivo del Trabajo, art. 177 (Presidencia de la República de Colombia, 1950), modificado por la Ley 51 de 1983 (Congreso de la República de Colombia, 1983)</td><td>Sí</td></tr>
+          <tr><td>Recesos escolares</td><td><code>receso_escolar</code></td><td>H3</td><td>Decreto 1373 de 2007 (Presidencia de la República de Colombia, 2007) para el receso de octubre, y calendarios académicos de las secretarías de educación</td><td>Sí</td></tr>
           <tr><td>Semana Santa</td><td><code>miercoles_santo</code>, <code>jueves_santo</code>, <code>domingo_pascua</code></td><td>H4</td><td>Cálculo de la fecha de Pascua (algoritmo de cómputo); la Ley 51 de 1983 fija los festivos derivados</td><td>Sí</td></tr>
           <tr><td>Fin de año</td><td><code>temporada_fin_anio</code>, <code>navidad</code>, <code>anio_nuevo</code></td><td>H5</td><td>Definición propia (15 dic – 15 ene) y festivos del 25 de diciembre y el 1 de enero (CST, art. 177)</td><td>Sí</td></tr>
           <tr><td>Restricciones COVID</td><td><code>restricciones_covid</code></td><td>H6</td><td>Ministerio de Salud y Protección Social, documentos administrativos COVID-19 (<code>eventos.csv</code>)</td><td>No: solo análisis descriptivo</td></tr>
@@ -444,7 +495,7 @@
     \(\mathbf{r}_t\): compuerta de reinicio; \(\mathbf{z}_t\): compuerta de
     actualización; \(\tilde{\mathbf{h}}_t\): estado candidato;
     \(\mathbf{h}_t\): estado oculto; \(\mathbf{c}\): calendario de los 30
-    días; \(\mathbf{e}_r\): embedding de la ruta (sección 2.5). Se aplica
+    días; \(\mathbf{e}_r\): embedding de la ruta, descrito en la sección 2.5. Se aplica
     Dropout antes de cada capa lineal.
   </p>
 
@@ -479,13 +530,18 @@
     <div class="math">\[\rho(\text{tipo})=\frac{(Q_{0.9}-Q_{0.5})_{\text{tipo}}}{(Q_{0.9}-Q_{0.5})_{\text{normal}}}\]</div>
   </div>
   <p>
-    El factor se calcula con los errores históricos del pronóstico ingenuo
-    hasta el 30 de junio de 2023, normalizados por ruta. Vale 1 en días
-    normales, 1,54 en festivos y puentes, 2,24 en la temporada de fin de año
-    y 1,56 el 25 de diciembre y el 1 de enero
-    (<code>resultados/evaluacion/recalibracion_factores.csv</code>, fila
-    0,9). Es multiplicativo para que la banda se ensanche en proporción a la
-    dispersión de cada tipo de día.
+    Este P90 es un cuantil conformal: el cuantil 0,9 de los errores reales
+    de la propia red en validación, un método estándar que no supone
+    ninguna distribución para el error (Angelopoulos y Bates, 2023). El
+    factor \(\rho\) solo corrige que la validación, de enero a junio, tiene
+    pocos días de temporada. Se calcula con los errores históricos del
+    pronóstico ingenuo hasta el 30 de junio de 2023, normalizados por ruta,
+    y vale 1 en días normales, 1,54 en festivos y puentes, 2,24 en la
+    temporada de fin de año y 1,56 el 25 de diciembre y el 1 de enero. Es
+    multiplicativo para que la banda se ensanche en proporción a la
+    dispersión de cada tipo de día. Entrenar la red directamente con la
+    pérdida cuantílica habría sido más elegante, pero exige repetir la
+    búsqueda y las 30 semillas, y queda como trabajo futuro.
   </p>
 
   <h4>Métricas de evaluación</h4>
@@ -494,7 +550,7 @@
     <div class="math">\[\text{MASE}=\frac1n\sum\frac{|y_i-\hat y_i|}{s_r},\qquad s_r=\overline{|y_{r,t}-y_{r,t-7}|}_{\text{entrenamiento}}\]</div>
     <div class="math">\[\text{Cobertura}=\frac1n\sum\mathbb{1}[y_i\le\hat q_i]\qquad \text{Pérdida cuantílica}=\frac1n\sum\rho_{0.9}(y_i-\hat q_i)\]</div>
   </div>
-  <p>Las sumas recorren solo los días observados (<code>faltante = 0</code>). Un MASE menor que 1 indica que el modelo supera al ingenuo estacional del entrenamiento.</p>
+  <p>Las sumas recorren solo los días observados. Un MASE menor que 1 indica que el modelo supera al ingenuo estacional del entrenamiento.</p>
 
   <h4>Modelo de flota y conductores</h4>
   <div class="formula-box"><div class="formula-label">Despachos, ciclo y vueltas</div>
@@ -514,12 +570,13 @@
     <div class="math">\[K=\sum_\pi\left\lceil\frac{\max_d S_{\pi,d}\cdot 7/6}{1-a}\right\rceil\]</div>
   </div>
   <p>
-    \(H\) son las horas de conducción del par en el día, \(S\) los
+    La Tabla 7 define los símbolos. \(H\) son las horas de conducción del par en el día, \(S\) los
     conductores en servicio y \(K\) la plantilla. El factor \(7/6\)
-    corresponde al descanso semanal (un día de cada siete), y el segundo
-    conductor en trayectos de más de 8 h, a la Resolución 315 de 2013.
+    corresponde al descanso de un día de cada siete. El segundo conductor
+    en recorridos de más de 8 horas lo exige el artículo 6 de la Resolución
+    315 de 2013 (Ministerio de Transporte, 2013).
   </p>
-  <div class="table-wrap"><table><caption>Símbolos del modelo de flota y conductores.</caption>
+  <div class="table-wrap"><table><caption>Tabla 7. Símbolos del modelo de flota y conductores. Fuente: elaboración propia.</caption>
     <thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
     <tbody>
       <tr><td>\(\tilde y\), \(D\), \(C\), \(o\)</td><td>Demanda planeada (puntual o cuantil), despachos, capacidad del vehículo y ocupación objetivo</td></tr>
@@ -530,7 +587,8 @@
     </tbody>
   </table></div>
   <p>
-    La jornada semanal \(J\) sigue la gradualidad de la Ley 2101 de 2021:
+    La jornada semanal \(J\) sigue la gradualidad de la Ley 2101 de 2021
+    (Congreso de la República de Colombia, 2021):
     47 h desde el 15 de julio de 2023 y 46 h desde el 15 de julio de 2024.
     El pronóstico final cae en enero de 2024, por lo que se usa \(J=47\) h.
   </p>
@@ -538,17 +596,18 @@
   <h3 id="m1-metodologia">3.6 Metodología de modelado</h3>
   <h4>Particiones y origen rodante</h4>
   <p>
-    Las particiones son temporales (Figura 3). El entrenamiento va del 1 de
+    Las particiones son temporales, como muestra la Figura 3. El entrenamiento va del 1 de
     enero de 2021 al 31 de diciembre de 2022; la validación, del 1 de enero
     al 30 de junio de 2023, y se usa para elegir hiperparámetros, el orden
     del SARIMA y el mejor modelo; la prueba, del 1 de julio al 31 de
     diciembre de 2023, se evalúa una sola vez. La configuración final se
-    reentrena con entrenamiento y validación. En la prueba se usan orígenes
-    rodantes cada 30 días (30 de junio, 30 de julio, 29 de agosto, 28 de
-    septiembre, 28 de octubre, 27 de noviembre y 27 de diciembre de 2023);
-    cada uno pronostica de <code>t+1</code> a <code>t+30</code> con
+    reentrena con entrenamiento y validación. En la prueba se usan siete
+    orígenes rodantes cada 30 días, del 30 de junio al 27 de diciembre de
+    2023; cada uno pronostica de <code>t+1</code> a <code>t+30</code> con
     información hasta <code>t</code>. La prueba incluye los puentes de
-    agosto, octubre y noviembre y la temporada de fin de año.
+    agosto, octubre y noviembre y la temporada de fin de año. El último
+    origen solo puede evaluarse en sus primeros 4 días, porque los datos
+    terminan el 31 de diciembre.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 3. Particiones de entrenamiento, validación y prueba, y orígenes rodantes de prueba.</h3></div></div>
     <img src="assets/figuras/m1/f14_particiones.png" alt="Barra de tiempo 2021–2023 con los tres tramos y siete orígenes" style="width:100%;display:block;">
@@ -556,13 +615,12 @@
   <h4>Modelos de referencia</h4>
   <p>
     <strong>Ingenuo estacional:</strong> \(\hat y(t+h)=y(t+h-7k)\), con
-    \(k=\lceil h/7\rceil\); es decir, el último valor observado del mismo
+    \(k=\lceil h/7\rceil\), es decir, el último valor observado del mismo
     día de la semana. <strong>SARIMA\((p,0,q)(P,1,1)_7\)</strong>
     (Hyndman y Athanasopoulos, 2021): un modelo por ruta, sin variables
     exógenas. Se buscó \(p\in\{0,\dots,3\}\), \(q\in\{0,1\}\) y
-    \(P\in\{0,1\}\) (16 combinaciones por ruta, 3.672 ajustes en total) y se
-    eligió el orden con menor MAE de validación
-    (<code>sarima_ordenes.csv</code>).
+    \(P\in\{0,1\}\): 16 combinaciones por ruta y 3.672 ajustes en total. Se
+    eligió el orden con menor MAE de validación.
   </p>
   <h4>Redes neuronales</h4>
   <p>
@@ -571,26 +629,27 @@
     unos 730 días de entrenamiento y habría que multiplicar por 216 la
     búsqueda y las 30 semillas; el modelo global, además, comparte entre
     rutas los efectos de calendario. Las entradas son una ventana de
-    \(L\) días (pasajeros escalados y 18 variables de calendario: 19 valores
-    por día), el calendario de los 30 días futuros (540 valores) y la ruta.
+    \(L\) días con los pasajeros escalados y 18 variables de calendario,
+    es decir, 19 valores por día; el calendario de los 30 días futuros, con
+    540 valores, y la ruta.
     La salida es directa: los 30 días a la vez. Se comparan un perceptrón
-    multicapa (MLP), que recibe la ventana aplanada, y una GRU, que la
-    recorre día a día (Figura 4).
+    multicapa, MLP, que recibe la ventana aplanada, y una GRU, que la
+    recorre día a día. La Figura 4 muestra ambas arquitecturas.
   </p>
   <p>
-    Los hiperparámetros se buscaron con optimización bayesiana (TPE) en
+    Los hiperparámetros se buscaron con optimización bayesiana TPE en
     Optuna (Akiba et al., 2019), con el mismo presupuesto para las dos
     redes: 30 intentos, máximo 40 épocas, paciencia de 6, los mismos rangos
     y el mismo criterio (MAE de validación). Se eligió TPE porque, con 30
     intentos y nueve hiperparámetros, concentra los intentos en las zonas
-    prometedoras mejor que una búsqueda en malla o aleatoria. La Tabla 5
+    prometedoras mejor que una búsqueda en malla o aleatoria. La Tabla 8
     resume el espacio y las mejores configuraciones, que luego se
     reentrenan con 30 semillas.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 4. Arquitecturas del MLP (287.646 parámetros) y de la GRU (251.294 parámetros).</h3></div></div>
     <img src="assets/figuras/m1/f10_arquitectura.png" alt="Diagrama de capas, dimensiones y parámetros del MLP y la GRU" style="width:100%;display:block;">
     <p class="table-note">MLP: Embedding 3.456 → Linear 210.688 → Linear 65.792 → Linear 7.710. GRU: GRU 156.288 + Embedding 3.456 + Linear 87.680 + Linear 3.870. Fuente: elaboración propia.</p></div>
-  <div class="table-wrap"><table><caption>Tabla 5. Espacio de búsqueda de hiperparámetros y mejor configuración de cada red. Fuente: elaboración propia (<code>config/modelos.yaml</code>).</caption>
+  <div class="table-wrap"><table><caption>Tabla 8. Espacio de búsqueda de hiperparámetros y mejor configuración de cada red. Fuente: elaboración propia (<code>config/modelos.yaml</code>).</caption>
     <thead><tr><th>Hiperparámetro</th><th>Rango</th><th>Mejor MLP</th><th>Mejor GRU</th></tr></thead>
     <tbody>
       <tr><td>Ventana \(L\)</td><td>{7, 14, 21, 28}</td><td>14</td><td>14</td></tr>
@@ -603,6 +662,21 @@
       <tr><td>Tamaño de lote</td><td>{128, 256, 512}</td><td>128</td><td>128</td></tr>
       <tr><td>Dimensión del embedding</td><td>{4, 8, 16}</td><td>16</td><td>16</td></tr>
       <tr><td>MAE de validación</td><td>—</td><td>79,4</td><td>81,6</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    La Tabla 9 reporta el presupuesto de cada familia de modelos. Las redes
+    probaron 30 configuraciones y el SARIMA 16 por ruta. Los tiempos no son
+    del todo comparables, porque las redes corrieron en GPU y las
+    referencias en CPU.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 9. Presupuesto de búsqueda, tiempo de cómputo y parámetros entrenables por familia. Fuente: elaboración propia (<code>resultados/presupuesto.csv</code>).</caption>
+    <thead><tr><th>Modelo</th><th>Configuraciones probadas</th><th>Tiempo total</th><th>Parámetros entrenables</th><th>Hardware</th></tr></thead>
+    <tbody>
+      <tr><td>Ingenuo</td><td>1</td><td>7,7 s</td><td>0</td><td>CPU de 16 núcleos</td></tr>
+      <tr><td>SARIMA</td><td>16 por ruta, 3.672 ajustes</td><td>10.777 s</td><td>1.187 en total</td><td>CPU de 16 núcleos</td></tr>
+      <tr><td>MLP</td><td>30 + 30 semillas</td><td>6.149 s: búsqueda 1.395 y semillas 4.754</td><td>287.646</td><td>2 GPU Tesla T4</td></tr>
+      <tr><td>GRU</td><td>30 + 30 semillas</td><td>12.044 s: búsqueda 2.910 y semillas 9.135</td><td>251.294</td><td>2 GPU Tesla T4</td></tr>
     </tbody>
   </table></div>
 
@@ -618,16 +692,17 @@
     <img src="assets/figuras/m1/f9_curva_aprendizaje.png" alt="Curvas de pérdida por época del MLP y la GRU" style="width:100%;display:block;">
     <p class="table-note">La curva de la GRU corresponde a la red reportada (se detiene en la época 35 de 40). La curva del MLP es una corrida ilustrativa con otro paso de orígenes; en la red reportada la época conservada es la 31. Fuente: elaboración propia.</p></div>
   <p>
-    La Tabla 6 resume las métricas de prueba. Las dos redes superan a ambas
+    La Tabla 10 resume las métricas de prueba. Las dos redes superan a ambas
     referencias en todas las métricas: el MLP reduce el MAE 21 % frente al
     SARIMA y 26 % frente al ingenuo, y las dos redes son los únicos modelos
     con MASE menor que 1. La recalibración por tipo de día lleva la
-    cobertura del P90 de entre 0,86 y 0,88 a cerca de 0,91 en todos los
-    modelos (Figura 10). La Figura 7 muestra la variabilidad entre las 30
-    semillas: el MLP es mejor en promedio, pero más variable que la GRU
-    (desviación del MAE de 1,7 frente a 0,7).
+    cobertura del P90 de entre 0,86 y 0,88 a entre 0,90 y 0,91 en los cuatro
+    modelos y reduce la pérdida cuantílica en todos, como muestra también la
+    Figura 10. La Figura 7 muestra la variabilidad entre las 30 semillas: el
+    MLP es mejor en promedio, pero más variable que la GRU, con una
+    desviación del MAE de 1,7 frente a 0,7.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 6. Métricas agregadas de prueba. En las redes, media ± desviación de 30 semillas. Fuente: elaboración propia (<code>resultados/evaluacion/metricas_agregadas.csv</code>).</caption>
+  <div class="table-wrap"><table><caption>Tabla 10. Métricas agregadas de prueba. En las redes, media ± desviación de 30 semillas. Fuente: elaboración propia (<code>resultados/evaluacion/metricas_agregadas.csv</code>).</caption>
     <thead><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Cobertura P90 (original → recalibrada)</th><th>Pérdida cuantílica P90 (original → recalibrada)</th></tr></thead>
     <tbody>
       <tr><td>Ingenuo</td><td>108,4</td><td>236,9</td><td>1,219</td><td>0,864 → 0,913</td><td>31,3 → 27,7</td></tr>
@@ -640,15 +715,15 @@
     <img src="assets/figuras/m1/f12_comparacion_semillas.png" alt="Diagramas de caja del MAE por semilla del MLP y la GRU" style="width:100%;display:block;">
     <p class="table-note">Fuente: elaboración propia.</p></div>
   <p>
-    La Figura 8 y la Tabla 7 muestran el error según el horizonte. El error
-    no crece con el horizonte, porque la salida es directa (no se
-    reinyectan predicciones) y el calendario futuro se conoce: los días
-    1–7 son incluso algo peores que los 8–14.
+    La Figura 8 y la Tabla 11 muestran el error según el horizonte. El error
+    no crece con el horizonte, porque la salida es directa, sin reinyectar
+    predicciones, y el calendario futuro se conoce: los días 1–7 son
+    incluso algo peores que los 8–14.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 8. Error según el horizonte (días 1 a 30) para cada modelo.</h3></div></div>
     <img src="assets/figuras/m1/f4_error_horizonte.png" alt="MAE por día de horizonte para los cuatro modelos" style="width:100%;display:block;">
     <p class="table-note">Fuente: elaboración propia.</p></div>
-  <div class="table-wrap"><table><caption>Tabla 7. Error por bloque de horizonte (MAE / MASE). Fuente: elaboración propia (<code>metricas_por_bloque.csv</code>).</caption>
+  <div class="table-wrap"><table><caption>Tabla 11. Error por bloque de horizonte (MAE / MASE). Fuente: elaboración propia (<code>metricas_por_bloque.csv</code>).</caption>
     <thead><tr><th>Modelo</th><th>Días 1–7</th><th>Días 8–14</th><th>Días 15–30</th></tr></thead>
     <tbody>
       <tr><td>Ingenuo</td><td>104,3 / 1,188</td><td>108,5 / 1,184</td><td>110,4 / 1,249</td></tr>
@@ -672,35 +747,40 @@
 
   <h3 id="m1-negocio">3.8 Preguntas de negocio</h3>
   <p>
-    Los parámetros operativos (capacidad por clase de vehículo, ocupación
-    objetivo, tiempos, horarios, jornada, ausentismo y costos) están en
-    <code>config/operacion.yaml</code>. Las respuestas completas están en
-    <code>resultados/negocio/respuestas.md</code>.
+    Los parámetros operativos, como la capacidad por clase de vehículo, la
+    ocupación objetivo, los tiempos, la jornada, el ausentismo y los costos,
+    están en <code>config/operacion.yaml</code>. Las cifras absolutas de
+    flota y conductores dependen sobre todo de la ocupación objetivo del
+    85 %, mientras que la observada en los datos es de 36–41 %. Por eso los
+    resultados principales son relativos: cuánto cambia la flota con la
+    demanda, la razón de conductores por vehículo y el aumento en temporada.
+    Las cifras absolutas se reportan como referencia bajo ese supuesto.
   </p>
   <h4>P1. Flota</h4>
   <p>
     El horizonte es del 1 al 30 de enero de 2024, con el MLP final y las
-    fórmulas de la sección 3.5. Con el pronóstico puntual se necesitan
-    <strong>3.120 vehículos</strong> (pico diario de 3.084 en uso y 2.602
-    despachos por día); con el P90 recalibrado, <strong>4.960
-    vehículos</strong> (pico de 4.596 y 3.950 despachos por día). La flota
-    es mayor que el pico diario porque cada par se dimensiona con su propio
-    día más cargado. La Figura 11 muestra la flota y los conductores por
-    día.
+    fórmulas de la sección 3.5. Planear con el P90 recalibrado en lugar del
+    pronóstico puntual exige <strong>59 % más vehículos</strong>. Con una
+    ocupación del 85 %, eso equivale a pasar de 3.120 a 4.960 vehículos y
+    de 2.602 a 3.950 despachos diarios. La flota es mayor que el pico de
+    vehículos en uso en un mismo día, de 4.596, porque cada par se
+    dimensiona con su propio día más cargado. La Figura 11 muestra la flota
+    y los conductores por día.
   </p>
   <p>
     <strong>Sensibilidad.</strong> Si la demanda real resulta 10 % mayor o
-    menor, la flota con P90 va de 4.471 a 5.449 vehículos (±9,9 %). Los
-    parámetros más influyentes son la capacidad del vehículo y la ocupación
-    objetivo, empatados (de 5.492 a 4.534 vehículos), porque entran
-    multiplicados en el denominador de los despachos (Figura 12).
+    menor, la flota cambia <strong>±9,9 %</strong>, casi en proporción
+    directa. Los parámetros más influyentes son la capacidad del vehículo y
+    la ocupación objetivo, empatados, porque entran multiplicados en el
+    denominador de los despachos: moverlos en el rango probado cambia la
+    flota entre −9 % y +11 %. La Figura 12 muestra el tornado completo.
   </p>
   <p>
-    <strong>Validación con la operación real.</strong> La ocupación
-    observada en los datos es de 36–41 %, frente al 85 % objetivo; con la
-    ocupación observada se necesitarían 11.703 vehículos. La diferencia
-    indica que la operación actual tiene amplia capacidad ociosa o que los
-    datos no capturan a todos los pasajeros (sección 3.9).
+    <strong>Validación con la operación real.</strong> Con la ocupación
+    observada de 36–41 % se necesitarían 11.703 vehículos, 2,4 veces más que
+    con el 85 % objetivo. La diferencia indica que la operación actual tiene
+    amplia capacidad ociosa o que los datos no capturan a todos los
+    pasajeros, como se discute en la sección 3.9.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 11. Flota y conductores requeridos por día durante los 30 días pronosticados.</h3></div></div>
     <img src="assets/figuras/m1/f5_flota_conductores.png" alt="Vehículos y conductores por día, enero de 2024" style="width:100%;display:block;">
@@ -710,35 +790,35 @@
     <p class="table-note">Fuente: elaboración propia.</p></div>
   <h4>P2. Conductores</h4>
   <p>
-    Con el P90 se requieren <strong>12.387 conductores</strong> (2,5 por
-    vehículo) con un ausentismo de 2,3 %, y 12.943 con un ausentismo de
-    6,6 %. La razón es mayor que 1 porque un vehículo puede rodar más horas
-    que una jornada, hay un día de descanso semanal y 76 rutas con trayectos
-    de más de 8 horas exigen segundo conductor. Se considera solo la
-    jornada ordinaria; las horas extra quedan como margen para imprevistos.
-    La Tabla 8 resume la normativa usada.
+    Se requieren <strong>2,5 conductores por vehículo</strong>, unos 12.387
+    con el P90 y la ocupación del 85 %. La razón es mayor que 1 porque un
+    vehículo puede rodar más horas que una jornada, hay un día de descanso
+    semanal y 76 rutas con recorridos de más de 8 horas exigen segundo
+    conductor. Se considera solo la jornada ordinaria; las horas extra
+    quedan como margen para imprevistos. El ausentismo de 2,3 % es un
+    supuesto sin fuente primaria; con un ausentismo de 6,6 % la plantilla
+    sube 4,5 %, a 12.943 conductores. La Tabla 12 resume la normativa usada.
   </p>
   <div class="table-wrap">
-    <table><caption>Tabla 8. Normativa colombiana sobre la jornada de los conductores. Fuente: elaboración propia a partir de las normas citadas.</caption>
+    <table><caption>Tabla 12. Normativa colombiana sobre la jornada de los conductores. Fuente: elaboración propia a partir de las normas citadas.</caption>
       <thead><tr><th>Norma</th><th>Artículo</th><th>Qué establece</th></tr></thead>
       <tbody>
-        <tr><td>Código Sustantivo del Trabajo</td><td>Art. 161</td><td>Jornada máxima legal ordinaria</td></tr>
-        <tr><td>Ley 2101 de 2021</td><td>Art. 3 (gradualidad)</td><td>Reduce la jornada semanal de 48 a 42 h de forma gradual: 47 h desde julio de 2023 y 46 h desde julio de 2024</td></tr>
+        <tr><td>Código Sustantivo del Trabajo</td><td>Art. 161, modificado por la Ley 2101 de 2021</td><td>Jornada máxima legal ordinaria</td></tr>
+        <tr><td>Ley 2101 de 2021</td><td>Art. 3 (gradualidad)</td><td>Reduce la jornada semanal de 48 a 42 h de forma gradual: 47 h desde el 15 de julio de 2023 y 46 h desde el 15 de julio de 2024</td></tr>
         <tr><td>Código Sustantivo del Trabajo</td><td>Art. 172</td><td>Descanso dominical remunerado</td></tr>
-        <tr><td>Resolución 315 de 2013, Ministerio de Transporte</td><td>Art. 6</td><td>Trayectos de más de 8 h requieren segundo conductor</td></tr>
+        <tr><td>Resolución 315 de 2013, Ministerio de Transporte</td><td>Art. 6</td><td>Los vehículos de transporte público de pasajeros con recorridos de más de 8 horas entre origen y destino deben contar con un segundo conductor; su ausencia da lugar a la inmovilización del vehículo</td></tr>
       </tbody>
     </table>
   </div>
-  <p>[Pendiente: fuente primaria del ausentismo de 2,3 % y verificación del texto de cada artículo en la fuente oficial.]</p>
   <h4>P3. Valor del pronóstico</h4>
   <p>
-    La Tabla 9 compara, en el periodo de prueba, los pasajeros sin atender
+    La Tabla 13 compara, en el periodo de prueba, los pasajeros sin atender
     y los vehículos-día sobrantes al planear con el pronóstico puntual o con
-    el P90, usando el mejor modelo de referencia (SARIMA) y la mejor red
-    (MLP). Planear con el P90 reduce los pasajeros sin atender a menos de
+    el P90, usando el mejor modelo de referencia, el SARIMA, y la mejor red,
+    el MLP. Planear con el P90 reduce los pasajeros sin atender a menos de
     1 %, a cambio de unas cinco veces más vehículos-día sobrantes.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 9. Pasajeros sin atender y vehículos-día sobrantes en el periodo de prueba. Fuente: elaboración propia.</caption>
+  <div class="table-wrap"><table><caption>Tabla 13. Pasajeros sin atender y vehículos-día sobrantes en el periodo de prueba. Fuente: elaboración propia.</caption>
     <thead><tr><th>Modelo y plan</th><th>Pasajeros sin atender</th><th>%</th><th>Vehículos-día sobrantes</th></tr></thead>
     <tbody>
       <tr><td>SARIMA puntual</td><td>1.310.474</td><td>7,66</td><td>43.023</td></tr>
@@ -751,9 +831,10 @@
     La elección entre puntual y cuantil es un problema del vendedor de
     periódicos: el cuantil óptimo es \(\tau^*=c_u'/(c_u'+c_o')\), donde
     \(c_u'\) y \(c_o'\) son los costos de quedarse corto y de sobrar
-    expresados en las mismas unidades (un vehículo-día sobrante equivale a
-    muchas sillas vacías, no a un pasajero). Se toma \(c_o=0{,}47\) M COP
-    por vehículo-día y \(c_u\) como un múltiplo de la tarifa (45.000 COP).
+    expresados en las mismas unidades, pues un vehículo-día sobrante
+    equivale a muchas sillas vacías y no a un solo pasajero. Se toma
+    \(c_o=0{,}47\) M COP por vehículo-día y \(c_u\) como un múltiplo de la
+    tarifa de 45.000 COP.
     La Figura 13 muestra el plan óptimo del MLP según ese múltiplo: con
     0,25 y 0,5 conviene el puntual; con 1, el P50; con 2, el P60; con 4, el
     P75, y con 8, el P85. Cuanto más cuesta perder un pasajero, más alto
@@ -773,17 +854,17 @@
   <p>
     Se simula la decisión del 27 de noviembre de 2023 para la temporada del
     15 al 27 de diciembre, frente a la semana normal del 28 de noviembre al
-    4 de diciembre. El pico de vehículos pasa de 3.178 en la semana normal a
-    5.328 en temporada (+68 %). Sumando par por par, sin compartir vehículos
-    entre pares, se requieren <strong>2.233 vehículos y 5.827 conductores
-    adicionales</strong> si la empresa los opera; con convenio no necesita
-    conductores propios. La Tabla 10 compara las opciones y la Figura 14
+    4 de diciembre. La temporada exige <strong>68 % más vehículos</strong>
+    en el día pico que la semana normal. Con la ocupación del 85 % y
+    sumando par por par, sin compartir vehículos entre pares, son 2.233
+    vehículos y 5.827 conductores adicionales si la empresa los opera; con
+    convenio no necesita conductores propios. La Tabla 14 compara las opciones y la Figura 14
     muestra la flota de la temporada.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 10. Costo de cubrir la temporada alta con flota propia, arrendada, por convenio o mixta. Fuente: elaboración propia con costos supuestos en <code>config/operacion.yaml</code>.</caption>
+  <div class="table-wrap"><table><caption>Tabla 14. Costo de cubrir los 13 días de temporada alta con flota propia, arrendada, por convenio o mixta. Fuente: elaboración propia con costos supuestos en <code>config/operacion.yaml</code>.</caption>
     <thead><tr><th>Opción</th><th>Costo de cubrir la temporada</th><th>Conductores adicionales</th></tr></thead>
     <tbody>
-      <tr><td>Propia</td><td>540.488 M COP</td><td>5.827</td></tr>
+      <tr><td>Propia, costo anual prorrateado a 13 días</td><td>19.250 M COP</td><td>5.827</td></tr>
       <tr><td>Arrendada</td><td>10.251 M COP</td><td>5.827</td></tr>
       <tr><td>Convenio</td><td>4.803 M COP</td><td>0</td></tr>
       <tr><td>Mixta (convenio en 87 pares, arriendo en 21)</td><td><strong>4.063 M COP</strong></td><td>Solo en los 21 pares arrendados</td></tr>
@@ -793,14 +874,16 @@
     <img src="assets/figuras/m1/f8_temporada_alta.png" alt="Comparación de flota en temporada alta y semana normal" style="width:100%;display:block;">
     <p class="table-note">Fuente: elaboración propia.</p></div>
   <p>
-    <strong>Recomendación.</strong> Flota propia solo para la demanda base:
-    un vehículo propio sale más barato que uno arrendado solo si se usa más
-    de 213 días al año, y la temporada dura unas dos semanas. Para el pico,
+    <strong>Recomendación.</strong> Aun prorrateada, la flota propia es la
+    opción más cara, y en la práctica es peor, porque un vehículo comprado
+    para la temporada se paga todo el año: solo sale más barato que uno
+    arrendado si se usa más de 213 días al año. Por eso la flota propia se
+    reserva para la demanda base. Para el pico,
     la estrategia mixta: convenio en los pares largos, donde el vehículo
     hace menos de una vuelta al día y pagar por despacho es más barato, y
     arriendo donde un vehículo hace varias vueltas diarias. La conclusión
     depende de los costos supuestos: el convenio deja de convenir si cuesta
-    más de 0,9 M COP por despacho (supuesto actual: 0,4 M COP). Los
+    más de 0,9 M COP por despacho, frente a los 0,4 M COP supuestos. Los
     convenios deben pactarse antes de la decisión de finales de noviembre,
     porque en temporada todas las empresas buscan vehículos.
   </p>
@@ -810,7 +893,7 @@
     <li><strong>Abordaje en origen.</strong> Solo se cuentan los pasajeros
     que abordan en la terminal de origen; los que suben en la vía no
     aparecen. Esto subestima la demanda en rutas con paradas intermedias, y
-    la ocupación observada (36–41 %) es una cota inferior de la real. La
+    la ocupación observada de 36–41 % es una cota inferior de la real. La
     ocupación objetivo menor que 100 % deja margen para esos pasajeros.</li>
     <li><strong>Sentido de regreso.</strong> Cada sentido es una serie
     distinta, pero el par comparte la flota: el ciclo incluye ida y vuelta,
@@ -826,11 +909,44 @@
   <p>
     <strong>¿Qué aportó la red?</strong> El análisis descriptivo mostró que
     el calendario pesa más que el día de la semana, y las redes aprovechan
-    justamente el calendario futuro, que el SARIMA no usa: el MLP reduce el
-    MAE 21 % frente al SARIMA, con poca variabilidad entre semillas (±1,7),
-    y esa mejora se traduce en menos pasajeros sin atender y menos flota
-    ociosa. El costo es menor interpretabilidad y una búsqueda de 30
-    intentos por red frente a 16 órdenes por ruta del SARIMA.
+    justamente el calendario futuro: el MLP reduce el MAE 21 % frente al
+    SARIMA, con una desviación entre semillas de solo 1,7, y esa mejora se
+    traduce en menos pasajeros sin atender y menos flota ociosa. El costo
+    de la red es menor interpretabilidad y unos 6.000 a 12.000 s de GPU,
+    frente a unos 10.800 s de CPU del SARIMA.
+  </p>
+  <p>
+    <strong>¿Arquitectura o calendario?</strong> La comparación cumple la
+    regla de mismos datos y mismas particiones, pero el SARIMA no recibe
+    las variables de calendario que sí reciben las redes. Para separar los
+    dos efectos, la Tabla 15 descompone el MAE de prueba por tipo de día.
+    En los días normales, donde el calendario aporta poco, el MLP mejora
+    16 % al SARIMA; esa ventaja se puede atribuir a la arquitectura y al
+    modelo global, que comparte información entre rutas. En festivos,
+    puentes y fin de año la mejora sube a 23–31 %, y la diferencia
+    adicional se atribuye principalmente al calendario. Es una inferencia y
+    no una prueba: confirmarla exige un SARIMAX o una regresión lineal con
+    las mismas variables de calendario, que queda como trabajo futuro. El
+    25 de diciembre y el 1 de enero la red es 13 % peor que el SARIMA: con
+    solo dos días por año en el entrenamiento, aprende poco de esas caídas.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 15. MAE de prueba por tipo de día y mejora de las redes frente al SARIMA. En las redes, media de 30 semillas. Fuente: elaboración propia a partir de las predicciones de prueba.</caption>
+    <thead><tr><th>Tipo de día</th><th>Días-ruta evaluados</th><th>Ingenuo</th><th>SARIMA</th><th>MLP</th><th>GRU</th><th>Mejora del MLP</th><th>Mejora de la GRU</th></tr></thead>
+    <tbody>
+      <tr><td>Normal</td><td>25.463</td><td>83,7</td><td>76,5</td><td>64,0</td><td>64,6</td><td>16 %</td><td>16 %</td></tr>
+      <tr><td>Festivo, puente o receso</td><td>9.446</td><td>147,6</td><td>132,2</td><td>101,4</td><td>107,8</td><td>23 %</td><td>19 %</td></tr>
+      <tr><td>Temporada de fin de año</td><td>3.289</td><td>182,8</td><td>195,7</td><td>136,0</td><td>148,9</td><td>31 %</td><td>24 %</td></tr>
+      <tr><td>25 de diciembre y 1 de enero</td><td>187</td><td>192,2</td><td>176,8</td><td>199,5</td><td>192,1</td><td>−13 %</td><td>−9 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    <strong>Trabajo futuro.</strong> Entrenar las redes con pérdida
+    cuantílica y dos salidas, P50 y P90, para estimar el cuantil alto
+    dentro del modelo; agregar un SARIMAX o una regresión lineal con las
+    mismas variables de calendario como referencia, para confirmar cuánto
+    de la mejora en temporadas se debe al calendario; reforzar los días de
+    caída abrupta como el 25 de diciembre y el 1 de enero, y conseguir registros de pasajeros rechazados para corregir
+    la censura de la demanda.
   </p>
 </section>
 
@@ -856,10 +972,10 @@
 
   <h3 id="etica-m1">6.1 Módulo 1: Pronóstico de demanda</h3>
   <ul>
-    <li><strong>Privacidad:</strong> los datos son agregados y no identifican personas.</li>
-    <li><strong>Conductores:</strong> aparecen solo como un número de personal requerido.</li>
-    <li><strong>Sesgo:</strong> el análisis favorece a las rutas grandes; solo 216 rutas tienen buena cobertura.</li>
-    <li><strong>Riesgo de implementación:</strong> si se subestima la demanda, las rutas pequeñas quedan desatendidas y los conductores quedan sobrecargados.</li>
+    <li><strong>Manejo de datos:</strong> se usan datos abiertos publicados por la Superintendencia de Transporte en datos.gov.co, sin cruzarlos con otras fuentes personales. La base procesada se guarda en el repositorio y se documenta cómo se obtuvo.</li>
+    <li><strong>Privacidad de usuarios y conductores:</strong> los registros son conteos agregados por terminal, ruta y día; no contienen nombres, documentos ni placas, así que no identifican pasajeros ni conductores. Los conductores aparecen solo como un número de personal requerido.</li>
+    <li><strong>Sesgos del conjunto:</strong> solo se cuentan los pasajeros que abordan en terminal, lo que deja por fuera a quienes suben en la vía, a menudo en zonas rurales. Solo 216 de 1.861 rutas tienen buena cobertura, por lo que el análisis favorece a las rutas grandes y con terminales que reportan bien. La demanda observada está limitada por la oferta, de modo que las rutas que hoy tienen poco servicio parecen tener poca demanda.</li>
+    <li><strong>Riesgos de implementación:</strong> un pronóstico que se queda corto deja pasajeros sin servicio, con más impacto en las rutas pequeñas, y puede sobrecargar a los conductores si se compensa con horas extra. Usar la plantilla calculada para recortar personal sin revisión humana afectaría el empleo; el modelo debe apoyar la decisión del jefe de planeación, no reemplazarla, y cumplir siempre la jornada máxima y el segundo conductor en recorridos largos.</li>
   </ul>
 
   <h3 id="etica-m2">6.2 Módulo 2</h3>
@@ -873,10 +989,10 @@
   <p class="section-kicker">7. Uso de IA</p>
   <h2>Uso de inteligencia artificial</h2>
   <p>
-    La tabla resume los prompts que más cambiaron el resultado de cada
+    La Tabla 16 resume los prompts que más cambiaron el resultado de cada
     módulo, para qué se usaron y qué se corrigió gracias a ellos.
   </p>
-  <div class="table-wrap"><table><caption>Prompts con mayor impacto en el trabajo.</caption>
+  <div class="table-wrap"><table><caption>Tabla 16. Prompts con mayor impacto en el trabajo. Fuente: elaboración propia a partir de las conversaciones con la IA.</caption>
     <thead><tr><th>Módulo</th><th>Prompt </th><th>Para qué se usó</th><th>Qué se corrigió</th></tr></thead>
     <tbody>
       <tr>
@@ -918,9 +1034,9 @@
     Las herramientas de IA producen errores que suenan convincentes. Esta
     sección documenta los casos en que una IA generó algo incorrecto,
     impreciso o subóptimo durante el trabajo, con la evidencia que lo
-    demuestra y la corrección aplicada.
+    demuestra y la corrección aplicada. La Tabla 17 los resume.
   </p>
-  <div class="table-wrap"><table><caption>Resumen de hallazgos. Se requieren al menos cinco, uno por módulo como mínimo, en al menos tres categorías.</caption>
+  <div class="table-wrap"><table><caption>Tabla 17. Resumen de hallazgos. Fuente: elaboración propia.</caption>
     <thead><tr><th>#</th><th>Módulo</th><th>Categoría</th><th>Error</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>1</td><td>Datos del mundo real</td><td>Código DIVIPOLA asignado al municipio equivocado</td></tr>
@@ -940,9 +1056,9 @@
         <em>«estoy desarrollando el caso de uso para la toma de un dataset [...] tengo registros de ejemplo que adjunte en el cuaderno, mi mision es desarrollar las tareas del modulo 1 pero para eso necesito comprender ciertas condiciones de la guia y el por que aparecen, ademas hay un problema con la pagina del gobierno pues tarda mucho en sus peticiones, ademas de filtrarlo directamente de la pagina que otras opciones tengo'?»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong>
+        <strong>Respuesta de la IA:</strong> la Figura 15 muestra la parte relevante.
         <img src="assets/figuras/hallazgo1_rutas.png" alt="Captura del script descargar_rutas.py generado por la IA, con RUTAS = [(&quot;66001&quot;, &quot;66682&quot;)]" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Captura del script <code>descargar_rutas.py</code> generado por la IA. En el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas».</span>
+        <span class="table-note">Figura 15. Script <code>descargar_rutas.py</code> generado por la IA; en el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas». Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> el par 66001 → 66682 ya aparecía en la
@@ -952,7 +1068,7 @@
       </li>
       <li>
         <strong>Evidencia:</strong> según la codificación DIVIPOLA del DANE
-        para Risaralda, 66001 es Pereira, <strong>66170 es Dosquebradas</strong>
+        para Risaralda (Departamento Administrativo Nacional de Estadística, s.f.), 66001 es Pereira, <strong>66170 es Dosquebradas</strong>
         y <strong>66682 es Santa Rosa de Cabal</strong>.
       </li>
       <li>
@@ -978,9 +1094,9 @@
         <em>«El script de la construccion de la base no tiene en cuenta los datos anomalos o faltantes, ayudame a tenerlos en cuenta para la generacion de la base de conocimiento»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong>
+        <strong>Respuesta de la IA:</strong> la Figura 16 muestra la parte relevante.
         <img src="assets/figuras/hallazgo2_imputacion.png" alt="Captura de la respuesta de la IA: al inicio de una serie, donde no hay semanas previas, uso las 4 siguientes" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Captura de la respuesta de la IA sobre la imputación de faltantes. La detección de picos y caídas extremas usaba también las 4 semanas siguientes.</span>
+        <span class="table-note">Figura 16. Respuesta de la IA sobre la imputación de faltantes; la detección de picos y caídas extremas usaba también las 4 semanas siguientes. Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> tanto la imputación
@@ -1030,7 +1146,27 @@
       <section class="section" id="referencias">
   <p class="section-kicker">10. Referencias</p>
   <h2>Referencias</h2>
-  <p>[Referencias en formato APA 7, todas citadas en el texto, en orden alfabético.]</p>
+  <ul class="references">
+    <li>Akiba, T., Sano, S., Yanase, T., Ohta, T., &amp; Koyama, M. (2019). Optuna: A next-generation hyperparameter optimization framework. En <em>Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining</em> (pp. 2623–2631). ACM. https://doi.org/10.1145/3292500.3330701</li>
+    <li>Angelopoulos, A. N., &amp; Bates, S. (2023). Conformal prediction: A gentle introduction. <em>Foundations and Trends in Machine Learning, 16</em>(4), 494–591. https://doi.org/10.1561/2200000101</li>
+    <li>Bandara, K., Hyndman, R. J., &amp; Bergmeir, C. (2021). <em>MSTL: A seasonal-trend decomposition algorithm for time series with multiple seasonal patterns</em> [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2107.13462</li>
+    <li>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &amp; Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. En <em>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing</em> (pp. 1724–1734). Association for Computational Linguistics. https://doi.org/10.3115/v1/D14-1179</li>
+    <li>Congreso de la República de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em>.</li>
+    <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>.</li>
+    <li>Departamento Administrativo Nacional de Estadística. (s.f.). <em>DIVIPOLA: Códigos municipios</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/gdxc-w37w</li>
+    <li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. https://www.deeplearningbook.org/</li>
+    <li>Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3.ª ed.). OTexts. https://otexts.com/fpp3/</li>
+    <li>Kingma, D. P., &amp; Ba, J. (2015). Adam: A method for stochastic optimization. En <em>3rd International Conference on Learning Representations</em>. https://doi.org/10.48550/arXiv.1412.6980</li>
+    <li>Koenker, R., &amp; Bassett, G. (1978). Regression quantiles. <em>Econometrica, 46</em>(1), 33–50. https://doi.org/10.2307/1913643</li>
+    <li>Loshchilov, I., &amp; Hutter, F. (2019). Decoupled weight decay regularization. En <em>7th International Conference on Learning Representations</em>. https://doi.org/10.48550/arXiv.1711.05101</li>
+    <li>Ministerio de Transporte. (2013). <em>Resolución 315 de 2013, por la cual se adoptan unas medidas para garantizar la seguridad en el transporte público terrestre automotor y se dictan otras disposiciones</em>. https://normativa.colpensiones.gov.co/compilacion/docs/resolucion_mintransporte_0315_2013.htm</li>
+    <li>Presidencia de la República de Colombia. (1950). <em>Código Sustantivo del Trabajo</em> [Decreto Ley 2663 de 1950]. http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo.html</li>
+    <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>.</li>
+    <li>Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>(6088), 533–536. https://doi.org/10.1038/323533a0</li>
+    <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research, 15</em>(56), 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html</li>
+    <li>Superintendencia de Transporte. (s.f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6</li>
+  </ul>
+  <p>[Pendiente: URL oficial de la Ley 51 de 1983, la Ley 2101 de 2021 y el Decreto 1373 de 2007; referencias de los Módulos 2 y 3, de las fuentes de los documentos COVID-19 del Ministerio de Salud y de los calendarios académicos.]</p>
 </section>
     </div>
   </main>
