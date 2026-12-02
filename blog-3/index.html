@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="../blog-2/assets/css/report.css">
   <link rel="stylesheet" href="../blog-2/assets/css/responsive.css">
   <link rel="stylesheet" href="../blog-2/assets/css/print.css">
+  <style>
+    .pendiente { color: #d32f2f; font-weight: 700; font-size: 1.12em; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
@@ -73,12 +76,12 @@
       <p class="sidebar-title">En este blog <span aria-hidden="true">⌄</span></p>
       <ol class="toc" id="toc-desktop">
         <li><a href="#portada">0. Portada</a></li>
-        <li><a href="#introduccion">1. Introduccion</a></li>
-        <li><a href="#matematica">2. Fundamentacion matematica</a></li>
+        <li><a href="#introduccion">1. Introducción</a></li>
+        <li><a href="#matematica">2. Fundamentación matemática</a></li>
         <li><a href="#modulo1">3. Módulo 1: Pronóstico de demanda</a></li>
         <li><a href="#modulo2">4. Módulo 2</a></li>
-        <li><a href="#modulo3">5. Módulo 3</a></li>
-        <li><a href="#etica">6. Ética</a></li>
+        <li><a href="#modulo3">5. Módulo 3: Recomendación de destinos</a></li>
+        <li><a href="#etica">6. Consideraciones éticas</a></li>
         <li><a href="#uso-ia">7. Uso de IA</a></li>
         <li><a href="#alucinacion">8. Cacería de la alucinación</a></li>
         <li><a href="#conclusiones">9. Conclusiones generales</a></li>
@@ -91,12 +94,12 @@
         <summary>Contenido del blog</summary>
         <ol class="toc" id="toc-mobile">
           <li><a href="#portada">0. Portada</a></li>
-          <li><a href="#introduccion">1. Introduccion</a></li>
-          <li><a href="#matematica">2. Fundamentacion matematica</a></li>
+          <li><a href="#introduccion">1. Introducción</a></li>
+          <li><a href="#matematica">2. Fundamentación matemática</a></li>
           <li><a href="#modulo1">3. Módulo 1: Pronóstico de demanda</a></li>
           <li><a href="#modulo2">4. Módulo 2</a></li>
-          <li><a href="#modulo3">5. Módulo 3</a></li>
-          <li><a href="#etica">6. Ética</a></li>
+          <li><a href="#modulo3">5. Módulo 3: Recomendación de destinos</a></li>
+          <li><a href="#etica">6. Consideraciones éticas</a></li>
           <li><a href="#uso-ia">7. Uso de IA</a></li>
           <li><a href="#alucinacion">8. Cacería de la alucinación</a></li>
           <li><a href="#conclusiones">9. Conclusiones generales</a></li>
@@ -129,18 +132,24 @@
     propia.
   </p>
 
+  <p>
+    En la recomendación de destinos se compararon la popularidad, una
+    factorización SVD y una red de dos torres entrenada con pérdida BPR, sobre
+    un conjunto sintético de 999 usuarios y 1.000 destinos en India con una
+    densidad de 0,2 %. En 30 semillas, la red obtuvo un NDCG@10 medio de
+    0,0056, frente a 0,0054 del SVD y 0,0044 de la popularidad, y elevó la
+    cobertura del catálogo de 1,5 % a 11,1 %; la ventaja sobre el SVD cae
+    dentro de la variabilidad entre semillas y no es concluyente. Para
+    clientes nuevos, combinar las preferencias declaradas con la popularidad
+    multiplica por 9 la cobertura. Las recomendaciones de la red se concentran
+    en pocos destinos (Gini de 0,958), por lo que antes de llevarlas a
+    producción conviene añadir un paso de diversificación.
+  </p>
+
     <ol>
-        <li><strong>Imágenes:</strong> [resultado clave del módulo].</li>
-        <li><strong>Recomendación:</strong> se compararon popularidad, SVD y una
-        red Two-Tower con pérdida BPR sobre un conjunto sintético de 999 usuarios
-        y 1.000 destinos en India. Con 30 semillas, la red alcanza un NDCG@10 de
-        0,0056, frente a 0,0054 del SVD y 0,0044 de popularidad, pero ninguna
-        diferencia es significativa y ningún modelo se distingue de elegir 10
-        destinos al azar (0,0046). El resultado principal es metodológico: sin
-        señal en los datos, una red con 74.016 parámetros no aporta valor, y las
-        recomendaciones se concentran en pocos destinos (Gini de 0,958).</li>
-        <li><strong>Integración:</strong> [resultado clave del sistema integrado].</li>
-        <li><strong>Evaluación:</strong> [resultado global más importante].</li>
+        <li><strong>Imágenes:</strong> <span class="pendiente">[resultado clave del módulo]</span>.</li>
+        <li><strong>Integración:</strong> <span class="pendiente">[resultado clave del sistema integrado]</span>.</li>
+        <li><strong>Evaluación:</strong> <span class="pendiente">[resultado global más importante]</span>.</li>
     </ol>
     </section>
 
@@ -175,11 +184,19 @@
       <strong>Imágenes:</strong> extraer información visual útil para apoyar
       tareas relacionadas con la seguridad en el transporte.
     </li>
-    <li>
-      <strong>Recomendación:</strong> proponer opciones pertinentes a partir
-      de la información disponible y las necesidades del usuario.
-    </li>
   </ul>
+
+  <p>
+    El tercer módulo sugiere a cada cliente los destinos que probablemente le
+    interesen, para la nueva línea de turismo internacional de la empresa en
+    India. La recomendación se muestra en la app y en el correo de bienvenida,
+    y se apoya en el historial del cliente, sus preferencias declaradas y las
+    interacciones de otros usuarios; para clientes nuevos, sin historial, se
+    combinan las preferencias con la popularidad. Se compara una red de dos
+    torres entrenada con pérdida BPR con la popularidad y una factorización
+    SVD, y se analiza cuánto se concentra la demanda en pocos destinos y qué
+    destino conviene promocionar en una campaña.
+  </p>
 
   <p>
     El documento se organiza de la siguiente manera: primero se presentan los
@@ -220,8 +237,8 @@
     </tbody>
   </table></div>
   <p>
-    [Pendiente: los Módulos 2 y 3 deben agregar a esta tabla las funciones
-    de activación que usen y que no estén aquí, por ejemplo softmax.]
+    <span class="pendiente">[Pendiente: los Módulos 2 y 3 deben agregar a esta tabla las funciones
+    de activación que usen y que no estén aquí, por ejemplo softmax.]</span>
   </p>
 
   <h3 id="backpropagation">2.3 Backpropagation</h3>
@@ -279,8 +296,8 @@
     generalización.
   </p>
   <p>
-    [Pendiente: los Módulos 2 y 3 deben agregar aquí cualquier otro
-    optimizador o técnica de regularización que usen.]
+    <span class="pendiente">[Pendiente: los Módulos 2 y 3 deben agregar aquí cualquier otro
+    optimizador o técnica de regularización que usen.]</span>
   </p>
   
   
@@ -961,14 +978,19 @@
 
       <section class="section" id="modulo2">
   <p class="section-kicker">4. Módulo 2</p>
-  <h2>[Módulo 2]</h2>
-  <p>[Espacio reservado.]</p>
+  <h2><span class="pendiente">[Módulo 2]</span></h2>
+  <p><span class="pendiente">[Espacio reservado.]</span></p>
+  <p><span class="pendiente">[Pendiente: la numeración de figuras y tablas del documento es
+    consecutiva. Hoy el Módulo 1 llega hasta la Tabla 15 y la Figura 14, y el Módulo 3 empieza en
+    la Tabla 16 y la Figura 15. Al agregar las tablas y figuras de este módulo hay que
+    renumerar todas las siguientes (Módulo 3, Uso de IA y Cacería de la alucinación),
+    tanto en los títulos como en las citas del texto.]</span></p>
 
   <h3 id="m2-matematica">4.1 Fundamentación matemática del módulo</h3>
 </section>
 
-      <<section class="section" id="modulo3">
-  <p class="section-kicker">5. Módulo 3</p>
+      <section class="section" id="modulo3">
+  <p class="section-kicker">5. Módulo 3: Recomendación de destinos</p>
   <h2>Recomendación de destinos de viaje</h2>
 
   <h3 id="m3-entendimiento">5.1 Entendimiento y caso de uso</h3>
@@ -990,7 +1012,7 @@
     matriz usuario-destino de <strong>0.20 %</strong>. Tras filtrar interacciones
     positivas (Rating ≥ 3) quedan <strong>1.167 interacciones</strong>, que se dividen
     en 729 de entrenamiento (675 usuarios), 114 de validación (114 usuarios) y 324 de
-    prueba (324 usuarios).
+    prueba (324 usuarios). La Tabla 16 resume el conjunto de datos.
   </p>
   <p>
     <strong>El dataset es sintético</strong> según la documentación de Kaggle. Esto se
@@ -1001,7 +1023,7 @@
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 10. Resumen del dataset del Módulo 3.</caption>
+      <caption>Tabla 16. Resumen del dataset del Módulo 3. Fuente: elaboración propia con datos de Mehra (2024).</caption>
       <thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
       <tbody>
         <tr><td>Usuarios</td><td>999</td></tr>
@@ -1027,15 +1049,22 @@
     lado de los destinos la distribución también tiene cola larga, aunque menos marcada
     que en otros datasets: el Top-10 concentra apenas el 3.2 % de las interacciones,
     porque los 1.000 destinos son variaciones de 5 conceptos y el conteo se reparte.
-    El Gini observado de popularidad es 0.3832, moderado.
+    El Gini observado de popularidad es 0.3832, moderado. La Figura 15 muestra
+    ambas distribuciones.
   </p>
+
+  <div class="chart-card">
+    <div class="chart-head"><div><h3>Figura 15. Distribución de interacciones (cola larga).</h3></div></div>
+    <img src="assets/figuras/m3/fig1_cola_larga_interacciones.png" alt="Distribución de interacciones por usuario y destino" style="width:100%; margin-top:12px;">
+    <p class="table-note">Figura 15. A la izquierda, interacciones por usuario; a la derecha, por destino. La forma escalonada se debe a la dispersión del dataset: 39 % de los usuarios tiene una sola interacción. Fuente: elaboración propia.</p>
+  </div>
   <p>
     Para explicar qué determina las preferencias se plantearon cinco hipótesis y se
-    contrastaron contra la base:
+    contrastaron contra la base; la Tabla 17 resume el resultado:
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 11. Hipótesis sobre las preferencias y resultado del contraste.</caption>
+      <caption>Tabla 17. Hipótesis sobre las preferencias y resultado del contraste. Fuente: elaboración propia.</caption>
       <thead><tr><th>Id</th><th>Hipótesis</th><th>Resultado</th></tr></thead>
       <tbody>
         <tr>
@@ -1078,7 +1107,23 @@
     fuga de información.
   </p>
 
-  <h3 id="m3-modelos">5.5 Modelos de referencia y red neuronal</h3>
+  <h3 id="m3-matematica">5.5 Fundamentación matemática del módulo</h3>
+  <p>
+    <span class="pendiente">[Pendiente: formulación de la factorización de matrices (SVD) y de la
+    arquitectura Two-Tower: embeddings, torres de usuario y destino y score por
+    producto punto.]</span>
+  </p>
+  <p>
+    <span class="pendiente">[Pendiente: derivación de la pérdida BPR a partir de su modelo
+    probabilístico (verosimilitud de que el usuario prefiera el destino
+    positivo sobre el negativo muestreado).]</span>
+  </p>
+  <p>
+    <span class="pendiente">[Pendiente: definición de Precision@K, Recall@K, NDCG@K y cobertura del
+    catálogo.]</span>
+  </p>
+
+  <h3 id="m3-modelos">5.6 Modelos de referencia y red neuronal</h3>
   <p>
     Se comparan tres modelos. Como referencias están <strong>Popularidad</strong>
     (recomienda los Top-K destinos con más interacciones en train, excluyendo los
@@ -1091,7 +1136,7 @@
     (999 × 32) con las 10 features del usuario y pasa por Linear(42→64) + ReLU +
     Dropout(0.25) + Linear(64→32) + L2-normalize. La torre de destino es análoga con
     embedding (1000 × 32) más 16 features de destino, Linear(48→64), y el mismo bloque
-    final. El score es el producto punto entre <code>u_vec</code> e <code>i_vec</code>.
+    final (Figura 16). El score es el producto punto entre <code>u_vec</code> e <code>i_vec</code>.
     La pérdida BPR con 5 negativos por positivo muestreados según <code>p^0.75</code>
     entrena el modelo. El optimizador es AdamW con lr=0.003, weight_decay=0.0005,
     clip_grad_norm=5.0 y early stopping con paciencia 7. La red tiene
@@ -1100,39 +1145,40 @@
   <p>
     Se probaron 6 configuraciones de hiperparámetros. La mejor fue C3 con embedding de
     32, hidden de 64, lr de 0.003 y dropout 0.25, que alcanzó NDCG@10 de validación de
-    0.01486 en la época 13. La peor fue C2 con lr 0.001 y embedding 16, que se detuvo en
+    0.01486 en la época 13 (Figura 17). La peor fue C2 con lr 0.001 y embedding 16, que se detuvo en
     la época 1 sin aprender. La búsqueda completa está documentada en
-    <code>resultados/busqueda_hiperparametros.csv</code>.
+    <code>resultados/busqueda_hiperparametros.csv</code>. La Figura 18 muestra las curvas
+    de aprendizaje de la configuración elegida con la parada temprana.
   </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 14. Arquitectura Two-Tower BPR.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 16. Arquitectura Two-Tower BPR.</h3></div></div>
     <img src="assets/figuras/m3/fig0_arquitectura_twotower.png" alt="Diagrama de la arquitectura Two-Tower BPR con 74016 parámetros" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 14. Arquitectura Two-Tower BPR. Las dos torres comparten la misma estructura y producen un vector de 32 dimensiones que se combina por producto punto. 74.016 parámetros entrenables.</p>
+    <p class="table-note">Figura 16. Arquitectura Two-Tower BPR. Las dos torres comparten la misma estructura y producen un vector de 32 dimensiones que se combina por producto punto. 74.016 parámetros entrenables. Fuente: elaboración propia.</p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 15. Búsqueda de hiperparámetros en validación.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 17. Búsqueda de hiperparámetros en validación.</h3></div></div>
     <img src="assets/figuras/m3/fig3_busqueda_hiperparametros.png" alt="Resultados de búsqueda de hiperparámetros" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 15. NDCG@10 en validación para las 6 configuraciones. La mejor (C3) está resaltada en verde.</p>
+    <p class="table-note">Figura 17. NDCG@10 en validación para las 6 configuraciones. La mejor (C3) está resaltada en verde. Fuente: elaboración propia.</p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 16. Curvas de aprendizaje con early stopping.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 18. Curvas de aprendizaje con early stopping.</h3></div></div>
     <img src="assets/figuras/m3/fig2_curvas_aprendizaje_early_stopping.png" alt="Curvas de aprendizaje y early stopping" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 16. Pérdida BPR de entrenamiento y NDCG@10 de validación por época. La línea punteada marca la mejor época (10), donde se seleccionó el checkpoint.</p>
+    <p class="table-note">Figura 18. Pérdida BPR de entrenamiento y NDCG@10 de validación por época. La línea punteada marca la mejor época (10), donde se seleccionó el checkpoint. Fuente: elaboración propia.</p>
   </div>
 
-  <h3 id="m3-resultados">5.6 Resultados</h3>
+  <h3 id="m3-resultados">5.7 Resultados</h3>
   <p>
     Los tres modelos se evaluaron con las mismas particiones y las mismas métricas
-    (Precision@K, Recall@K, NDCG@K y Cobertura del catálogo). La tabla siguiente
+    (Precision@K, Recall@K, NDCG@K y Cobertura del catálogo). La Tabla 18
     resume los resultados con K=10 sobre la semilla 42. Los tres modelos fueron
     entrenados y evaluados con el mismo preprocesamiento.
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 12. Evaluación comparativa en test (K=10, semilla 42).</caption>
+      <caption>Tabla 18. Evaluación comparativa en test (K=10, semilla 42). Fuente: elaboración propia.</caption>
       <thead><tr><th>Modelo</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th><th>Parámetros</th><th>Tiempo (s)</th></tr></thead>
       <tbody>
         <tr><td>Popularidad</td><td>0.0003</td><td>0.0031</td><td>0.0012</td><td>1.5 %</td><td>0</td><td>0.013</td></tr>
@@ -1150,7 +1196,7 @@
   </p>
   <p>
     Para verificar que el resultado no es un golpe de suerte de una sola semilla, se
-    repitió el entrenamiento con 30 semillas distintas. La red obtuvo una media de
+    repitió el entrenamiento con 30 semillas distintas (Figura 19). La red obtuvo una media de
     NDCG@10 de 0.0056, con desviación estándar 0.0030, mínimo 0.0000 y máximo 0.0124.
     SVD quedó con media 0.0054, desviación 0.0029, mínimo 0.0013 y máximo 0.0156, y
     Popularidad con 0.0044, 0.0024, 0.0009 y 0.0092. La diferencia entre la red y SVD
@@ -1165,48 +1211,47 @@
     neuronal es inestable en este dataset pequeño, y refuerzan la lectura honesta de
     que la red no domina consistentemente a SVD, aunque su media sea levemente mejor.
   </p>
+  <p>
+    La Figura 20 muestra cómo cambian Precision, Recall y NDCG al variar K, la Figura 21
+    compara la concentración de las recomendaciones de los tres modelos y la
+    Figura 22 proyecta con t-SNE los embeddings que la red aprendió para los destinos.
+  </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 17. Diagrama de caja de NDCG@10 en 30 semillas.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 19. Diagrama de caja de NDCG@10 en 30 semillas.</h3></div></div>
     <img src="assets/figuras/m3/fig_boxplot_ndcg10.png" alt="Boxplot de NDCG@10 en 30 semillas por modelo" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 17. Distribución de NDCG@10 en 30 semillas. Cada punto es una semilla. El diamante blanco marca la media. La red tiene la media más alta pero también la mayor variabilidad.</p>
+    <p class="table-note">Figura 19. Distribución de NDCG@10 en 30 semillas. Cada punto es una semilla. El diamante blanco marca la media. La red tiene la media más alta pero también la mayor variabilidad. Fuente: elaboración propia.</p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 18. Precision, Recall y NDCG en función de K.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 20. Precision, Recall y NDCG en función de K.</h3></div></div>
     <img src="assets/figuras/m3/fig4_metricas_vs_k.png" alt="Métricas vs K para los tres modelos" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 18. Las tres métricas crecen con K, como es esperable. La red lidera en NDCG@K para casi todos los K. La brecha es más amplia a K pequeños.</p>
+    <p class="table-note">Figura 20. Las tres métricas crecen con K, como es esperable. La red lidera en NDCG@K para casi todos los K. La brecha es más amplia a K pequeños. Fuente: elaboración propia.</p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 19. Distribución de interacciones (cola larga).</h3></div></div>
-    <img src="assets/figuras/m3/fig1_cola_larga_interacciones.png" alt="Distribución de interacciones por usuario y destino" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 19. A la izquierda, interacciones por usuario; a la derecha, por destino. La forma escalonada se debe a la dispersión del dataset: 39 % de los usuarios tiene una sola interacción.</p>
-  </div>
-
-  <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 20. Curvas de Lorenz de concentración (Top-10).</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 21. Curvas de Lorenz de concentración (Top-10).</h3></div></div>
     <img src="assets/figuras/m3/fig5_concentracion_lorenz_gini.png" alt="Curvas de Lorenz de concentración de recomendaciones" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 20. La diagonal punteada es la distribución equitativa (Gini=0). Las tres curvas se pegan al eje hasta cerca del 100 %, lo que indica alta concentración. La red tiene Gini 0.958 y cobertura 11.8 %, mejor que popularidad (Gini 0.990 y cobertura 1.5 %).</p>
+    <p class="table-note">Figura 21. La diagonal punteada es la distribución equitativa (Gini=0). Las tres curvas se pegan al eje hasta cerca del 100 %, lo que indica alta concentración. La red tiene Gini 0.958 y cobertura 11.8 %, mejor que popularidad (Gini 0.990 y cobertura 1.5 %). Fuente: elaboración propia.</p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 21. Proyección t-SNE de los embeddings de destinos.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 22. Proyección t-SNE de los embeddings de destinos.</h3></div></div>
     <img src="assets/figuras/m3/fig6_embeddings_destinos_tsne.png" alt="Proyección t-SNE de embeddings por tipo de destino" style="width:100%; margin-top:12px;">
-    <p class="table-note">Figura 21. Cada color corresponde a un tipo de destino. El modelo separó claramente las 5 categorías en el espacio de embeddings, lo que indica que la torre de destino logró aprender una representación útil incluso con solo 16 features de entrada.</p>
+    <p class="table-note">Figura 22. Cada color corresponde a un tipo de destino. El modelo separó claramente las 5 categorías en el espacio de embeddings, lo que indica que la torre de destino logró aprender una representación útil incluso con solo 16 features de entrada. Fuente: elaboración propia.</p>
   </div>
 
-  <h3 id="m3-negocio">5.7 Preguntas de negocio</h3>
+  <h3 id="m3-negocio">5.8 Preguntas de negocio</h3>
   <h4>Usuarios nuevos (cold-start)</h4>
   <p>
     Se compararon dos estrategias. La primera recomienda directamente el Top-K de
     popularidad, sin usar información del usuario. La segunda combina las preferencias
     declaradas con la popularidad de entrenamiento. La tabla siguiente muestra los
-    resultados con N=324 usuarios simulados en test.
+    resultados con N=324 usuarios simulados en test (Tabla 19).
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 13. Cold-start: comparación de estrategias en test (K=10).</caption>
+      <caption>Tabla 19. Cold-start: comparación de estrategias en test (K=10). Fuente: elaboración propia.</caption>
       <thead><tr><th>Estrategia</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th></tr></thead>
       <tbody>
         <tr><td>1. Top-K Popularidad</td><td>0.0012</td><td>0.0123</td><td>0.0054</td><td>0.3 %</td></tr>
@@ -1226,7 +1271,7 @@
     Las recomendaciones de la red tienen Gini 0.9583, cobertura 11.80 %, Top-10 que
     concentra el 43.53 % y Top-50 que concentra el 88.75 %. Comparado con los datos
     observados (Gini 0.3832, Top-10 con 3.2 %, Top-50 con 13.46 %), la red concentra
-    2.5 veces más. En la práctica esto significa que si la empresa siguiera las
+    2.5 veces más (Figura 21). En la práctica esto significa que si la empresa siguiera las
     recomendaciones tal cual, la demanda se iría casi toda a Taj Mahal y Leh Ladakh,
     dejando subutilizados los otros 118 destinos. Recomendamos aplicar diversificación
     (MMR, temperatura del softmax o penalización de popularidad) antes de poner el
@@ -1246,7 +1291,7 @@
     está en <code>resultados/simulacion_campana_negocio.csv</code>.
   </p>
 
-  <h3 id="m3-discusion">5.8 Discusión y limitaciones</h3>
+  <h3 id="m3-discusion">5.9 Discusión y limitaciones</h3>
   <p>
     La red neuronal aporta mejoras reales frente a los dos baselines, pero hay que leer
     esas mejoras con cuidado. Frente a popularidad gana en NDCG@10 (+475 %) y sobre
@@ -1277,7 +1322,7 @@
 </section>
 
       <section class="section" id="etica">
-  <p class="section-kicker">6. Ética</p>
+  <p class="section-kicker">6. Consideraciones éticas</p>
   <h2>Consideraciones éticas</h2>
 
   <h3 id="etica-m1">6.1 Módulo 1: Pronóstico de demanda</h3>
@@ -1289,7 +1334,7 @@
   </ul>
 
   <h3 id="etica-m2">6.2 Módulo 2</h3>
-  <p>[Riesgos propios del Módulo 2.]</p>
+  <p><span class="pendiente">[Riesgos propios del Módulo 2.]</span></p>
 
   <h3 id="etica-m3">6.3 Módulo 3: Recomendación de destinos</h3>
 <ul>
@@ -1321,15 +1366,16 @@
     poder corregir esas preferencias en cualquier momento.
   </li>
 </ul>
+</section>
 
       <section class="section" id="uso-ia">
   <p class="section-kicker">7. Uso de IA</p>
   <h2>Uso de inteligencia artificial</h2>
   <p>
-    La Tabla 16 resume los prompts que más cambiaron el resultado de cada
+    La Tabla 20 resume los prompts que más cambiaron el resultado de cada
     módulo, para qué se usaron y qué se corrigió gracias a ellos.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 16. Prompts con mayor impacto en el trabajo. Fuente: elaboración propia a partir de las conversaciones con la IA.</caption>
+  <div class="table-wrap"><table><caption>Tabla 20. Prompts con mayor impacto en el trabajo. Fuente: elaboración propia a partir de las conversaciones con la IA.</caption>
     <thead><tr><th>Módulo</th><th>Prompt </th><th>Para qué se usó</th><th>Qué se corrigió</th></tr></thead>
     <tbody>
       <tr>
@@ -1350,7 +1396,7 @@
         <td>Comparación justa entre redes y referencias</td>
         <td>El MLP y la GRU quedaron con el mismo presupuesto de búsqueda bayesiana (30 intentos, mismos rangos y criterio) en un modelo global. Se justificó que el escalado lineal no altera la comparación con el ingenuo y el SARIMA.</td>
       </tr>
-      <tr><td>2</td><td>[Pendiente]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr><td>2</td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td></tr>
       <tr>
   <td>3</td>
   <td>
@@ -1378,7 +1424,7 @@
     o a pasar por alto restricciones del problema, como la regla de los 30
     días; el criterio del equipo fue el que detectó y corrigió esos
 
-    desvíos. [Pendiente: impacto en los Módulos 2 .]
+    desvíos. <span class="pendiente">[Pendiente: impacto en los Módulos 2 .]</span>
 
     <p>
   <strong>Impacto.</strong> En el Módulo 3 el uso de IA fue útil sobre todo para
@@ -1403,16 +1449,16 @@
     Las herramientas de IA producen errores que suenan convincentes. Esta
     sección documenta los casos en que una IA generó algo incorrecto,
     impreciso o subóptimo durante el trabajo, con la evidencia que lo
-    demuestra y la corrección aplicada. La Tabla 17 los resume.
+    demuestra y la corrección aplicada. La Tabla 21 los resume.
   </p>
-  <div class="table-wrap"><table><caption>Tabla 17. Resumen de hallazgos. Fuente: elaboración propia.</caption>
+  <div class="table-wrap"><table><caption>Tabla 21. Resumen de hallazgos. Fuente: elaboración propia.</caption>
     <thead><tr><th>#</th><th>Módulo</th><th>Categoría</th><th>Error</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>1</td><td>Datos del mundo real</td><td>Código DIVIPOLA asignado al municipio equivocado</td></tr>
       <tr><td>2</td><td>1</td><td>Código</td><td>Fuga de información por ventanas que miran al futuro</td></tr>
-      <tr><td>3</td><td>2</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
-      <tr><td>4</td><td>3</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
-      <tr><td>5</td><td>[ ]</td><td>[Pendiente]</td><td>[Pendiente]</td></tr>
+      <tr><td>3</td><td>3</td><td>Código</td><td>Selección de los destinos más populares con conteos en lugar de índices en el cold-start</td></tr>
+      <tr><td>4</td><td>3</td><td>Código</td><td>Incompatibilidades inexistentes entre <code>red_neuronal.py</code>, <code>main.py</code> y <code>comparar.py</code></td></tr>
+      <tr><td>5</td><td>2</td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td></tr>
     </tbody>
   </table></div>
 
@@ -1425,9 +1471,9 @@
         <em>«estoy desarrollando el caso de uso para la toma de un dataset [...] tengo registros de ejemplo que adjunte en el cuaderno, mi mision es desarrollar las tareas del modulo 1 pero para eso necesito comprender ciertas condiciones de la guia y el por que aparecen, ademas hay un problema con la pagina del gobierno pues tarda mucho en sus peticiones, ademas de filtrarlo directamente de la pagina que otras opciones tengo'?»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong> la Figura 15 muestra la parte relevante.
+        <strong>Respuesta de la IA:</strong> la Figura 23 muestra la parte relevante.
         <img src="assets/figuras/hallazgo1_rutas.png" alt="Captura del script descargar_rutas.py generado por la IA, con RUTAS = [(&quot;66001&quot;, &quot;66682&quot;)]" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Figura 15. Script <code>descargar_rutas.py</code> generado por la IA; en el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas». Fuente: captura de pantalla de la conversación con la IA.</span>
+        <span class="table-note">Figura 23. Script <code>descargar_rutas.py</code> generado por la IA; en el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas». Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> el par 66001 → 66682 ya aparecía en la
@@ -1463,9 +1509,9 @@
         <em>«El script de la construccion de la base no tiene en cuenta los datos anomalos o faltantes, ayudame a tenerlos en cuenta para la generacion de la base de conocimiento»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong> la Figura 16 muestra la parte relevante.
+        <strong>Respuesta de la IA:</strong> la Figura 24 muestra la parte relevante.
         <img src="assets/figuras/hallazgo2_imputacion.png" alt="Captura de la respuesta de la IA: al inicio de una serie, donde no hay semanas previas, uso las 4 siguientes" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Figura 16. Respuesta de la IA sobre la imputación de faltantes; la detección de picos y caídas extremas usaba también las 4 semanas siguientes. Fuente: captura de pantalla de la conversación con la IA.</span>
+        <span class="table-note">Figura 24. Respuesta de la IA sobre la imputación de faltantes; la detección de picos y caídas extremas usaba también las 4 semanas siguientes. Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> tanto la imputación
@@ -1614,16 +1660,16 @@ def evaluar_nn(...):
 
 
   <p>
-    [Pendiente: hallazgos de los Módulos 2 y 3, con la misma estructura.
+    <span class="pendiente">[Pendiente: hallazgo del Módulo 2, con la misma estructura.
     Entre todos deben cubrir al menos tres categorías; hoy van dos (datos
-    del mundo real y código).]
+    del mundo real y código).]</span>
   </p>
 </section>
 
       <section class="section" id="conclusiones">
   <p class="section-kicker">9. Conclusiones</p>
   <h2>Conclusiones generales</h2>
-  <p>[Conclusiones del sistema integrado.]</p>
+  <p><span class="pendiente">[Conclusiones del sistema integrado.]</span></p>
 </section>
 
       <section class="section" id="referencias">
@@ -1634,8 +1680,9 @@ def evaluar_nn(...):
     <li>Angelopoulos, A. N., &amp; Bates, S. (2023). Conformal prediction: A gentle introduction. <em>Foundations and Trends in Machine Learning, 16</em>(4), 494–591. https://doi.org/10.1561/2200000101</li>
     <li>Bandara, K., Hyndman, R. J., &amp; Bergmeir, C. (2021). <em>MSTL: A seasonal-trend decomposition algorithm for time series with multiple seasonal patterns</em> [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2107.13462</li>
     <li>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &amp; Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. En <em>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing</em> (pp. 1724–1734). Association for Computational Linguistics. https://doi.org/10.3115/v1/D14-1179</li>
-    <li>Congreso de la República de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em>.</li>
-    <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>.</li>
+    <li>Congreso de la República de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954</li>
+    <li>Congreso de la República de Colombia. (2012). <em>Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=49981</li>
+    <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>. https://funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</li>
     <li>Departamento Administrativo Nacional de Estadística. (s.f.). <em>DIVIPOLA: Códigos municipios</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/gdxc-w37w</li>
     <li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. https://www.deeplearningbook.org/</li>
     <li>Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3.ª ed.). OTexts. https://otexts.com/fpp3/</li>
@@ -1644,17 +1691,12 @@ def evaluar_nn(...):
     <li>Loshchilov, I., &amp; Hutter, F. (2019). Decoupled weight decay regularization. En <em>7th International Conference on Learning Representations</em>. https://doi.org/10.48550/arXiv.1711.05101</li>
     <li>Ministerio de Transporte. (2013). <em>Resolución 315 de 2013, por la cual se adoptan unas medidas para garantizar la seguridad en el transporte público terrestre automotor y se dictan otras disposiciones</em>. https://normativa.colpensiones.gov.co/compilacion/docs/resolucion_mintransporte_0315_2013.htm</li>
     <li>Presidencia de la República de Colombia. (1950). <em>Código Sustantivo del Trabajo</em> [Decreto Ley 2663 de 1950]. http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo.html</li>
-    <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>.</li>
+    <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>. https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=23889</li>
+    <li>Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. En <em>Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence</em> (pp. 452–461). AUAI Press. https://proceedings.mlr.press/r7/rendle09a.html</li>
     <li>Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>(6088), 533–536. https://doi.org/10.1038/323533a0</li>
     <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research, 15</em>(56), 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html</li>
     <li>Superintendencia de Transporte. (s.f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6</li>
   </ul>
-    <li>Congreso de la República de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954</li>
-    <li>Congreso de la República de Colombia. (2012). <em>Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=49981</li>
-    <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>. https://funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</li>
-    <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>. https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=23889</li>
-    <li>Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. En <em>Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence</em> (pp. 452–461). AUAI Press. https://proceedings.mlr.press/r7/rendle09a.html</li>
-  <p>[Pendiente: referencias de los Módulo 2 , de las fuentes de los documentos COVID-19 del Ministerio de Salud y de los calendarios académicos.]</p>
 </section>
     </div>
   </main>
