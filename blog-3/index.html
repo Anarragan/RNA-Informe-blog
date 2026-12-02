@@ -230,15 +230,16 @@
   <div class="table-wrap"><table><caption>Tabla 1. Funciones de activación, derivadas y uso. Fuente: elaboración propia a partir de Goodfellow et al. (2016).</caption>
     <thead><tr><th>Función</th><th>Fórmula</th><th>Derivada</th><th>Uso</th></tr></thead>
     <tbody>
-      <tr><td>ReLU</td><td>\(\max(0,a)\)</td><td>\(1\) si \(a&gt;0\); \(0\) en otro caso</td><td>Capas ocultas densas</td></tr>
-      <tr><td>Sigmoide</td><td>\(\sigma(a)=\dfrac{1}{1+e^{-a}}\)</td><td>\(\sigma(a)\,(1-\sigma(a))\)</td><td>Compuertas de la GRU</td></tr>
+      <tr><td>ReLU</td><td>\(\max(0,a)\)</td><td>\(1\) si \(a&gt;0\); \(0\) en otro caso</td><td>Capas ocultas densas (Módulos 1 y 3)</td></tr>
+      <tr><td>Sigmoide</td><td>\(\sigma(a)=\dfrac{1}{1+e^{-a}}\)</td><td>\(\sigma(a)\,(1-\sigma(a))\)</td><td>Compuertas de la GRU (Módulo 1) y pérdida BPR (Módulo 3)</td></tr>
       <tr><td>Tanh</td><td>\(\tanh(a)=\dfrac{e^{a}-e^{-a}}{e^{a}+e^{-a}}\)</td><td>\(1-\tanh^2(a)\)</td><td>Estado candidato de la GRU</td></tr>
       <tr><td>Identidad</td><td>\(a\)</td><td>\(1\)</td><td>Capa de salida (regresión)</td></tr>
+      <tr><td>Normalización L2</td><td>\(\hat{\mathbf{v}}=\dfrac{\mathbf{v}}{\lVert\mathbf{v}\rVert_2}\)</td><td>\(\dfrac{1}{\lVert\mathbf{v}\rVert_2}\left(I-\hat{\mathbf{v}}\hat{\mathbf{v}}^{\top}\right)\)</td><td>Salida de las torres en el Módulo 3 (similitud coseno)</td></tr>
     </tbody>
   </table></div>
   <p>
-    <span class="pendiente">[Pendiente: los Módulos 2 y 3 deben agregar a esta tabla las funciones
-    de activación que usen y que no estén aquí, por ejemplo softmax.]</span>
+    <span class="pendiente">[Pendiente: el Módulo 2 debe agregar a esta tabla las funciones
+    de activación que use y que no estén aquí, por ejemplo softmax.]</span>
   </p>
 
   <h3 id="backpropagation">2.3 Backpropagation</h3>
