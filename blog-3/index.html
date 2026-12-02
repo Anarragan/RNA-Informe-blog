@@ -1012,63 +1012,67 @@
 
   <h3 id="m3-entendimiento">5.1 Entendimiento y caso de uso</h3>
   <p>
-    La empresa quiere lanzar una línea de turismo internacional con destinos en India.
-    El sistema debe sugerirle a cada cliente los destinos que probablemente le interesen,
-    a partir de su historial, sus preferencias declaradas y las interacciones de otros
-    usuarios. La recomendación se muestra en la app móvil y en el correo de bienvenida;
-    en ese momento se conoce el historial previo, las preferencias del registro y la
-    composición del grupo familiar. Para clientes nuevos se usa una estrategia híbrida
-    de contenido más popularidad. Se muestran K=10 destinos en el ranking principal.
+    La empresa quiere lanzar una línea de turismo internacional en alianza con operadores
+    turísticos, comenzando con destinos en India. El sistema sugiere a cada cliente los destinos
+    que probablemente le interesen a partir de su historial, sus preferencias declaradas y las
+    interacciones de otros usuarios. La recomendación se muestra en la aplicación móvil y en el
+    correo de bienvenida; en ese momento se conoce el historial previo (si existe), las
+    preferencias del registro, el género y la composición del grupo familiar. Para clientes
+    nuevos sin historial se evalúan políticas basadas en perfil y popularidad. Se muestran
+    <strong>\(K = 10\) destinos</strong> en la vitrina principal (evaluados mediante métricas
+    con el sufijo <code>@10</code>, que miden la calidad de las diez primeras recomendaciones
+    mostradas en pantalla) y hasta 20 en la opción «ver más».
   </p>
 
   <h3 id="m3-datos">5.2 Datos</h3>
   <p>
-    Se usa el <em>Travel Recommendation Dataset</em> de Kaggle (Mehra, 2024). El dataset
-    tiene <strong>999 usuarios</strong>, <strong>1.000 destinos</strong> y
-    <strong>1.998 interacciones únicas</strong> en escala [1,5], con una densidad de la
-    matriz usuario-destino de <strong>0.20 %</strong>. Tras filtrar interacciones
-    positivas (Rating ≥ 3) quedan <strong>1.167 interacciones</strong>, que se dividen
-    en 729 de entrenamiento (675 usuarios), 114 de validación (114 usuarios) y 324 de
-    prueba (324 usuarios). La Tabla 16 resume el conjunto de datos.
+    Se usa la versión 1 del <em>Travel Recommendation Dataset</em> de Kaggle (Mehra, 2024;
+    consulta verificada en noviembre de 2026). Al unir sin duplicados las tablas
+    <code>UserHistory</code> y <code>Reviews</code>, el conjunto reúne <strong>999 usuarios</strong>
+    (858 con al menos una interacción), <strong>1.000 destinos</strong> y
+    <strong>1.998 interacciones únicas</strong> en escala \([1, 5]\) (media \(2{,}964\)), con una
+    densidad de la matriz usuario-destino de <strong>0,20 %</strong>. Tras filtrar interacciones
+    positivas (\(\text{Rating} \ge 3\)) quedan <strong>1.167 interacciones</strong>, divididas en
+    729 de entrenamiento (675 usuarios), 114 de validación (114 usuarios) y 324 de prueba
+    (324 usuarios). La Tabla 16 resume el conjunto de datos.
   </p>
   <p>
-    <strong>El dataset es sintético</strong> según la documentación de Kaggle. Esto se
-    nota en que los 1.000 destinos solo tienen 5 nombres únicos (Taj Mahal, Goa Beaches,
-    Jaipur City, Kerala Backwaters y Leh Ladakh). Es decir, son variaciones sintéticas
-    de 5 conceptos. Los resultados deben leerse como prueba de concepto, no como
-    evidencia de desempeño en producción.
+    <strong>El dataset es sintético</strong> según la documentación de Kaggle, y se evidencia en
+    su estructura: los 1.000 destinos son <strong>5 destinos repetidos 200 veces</strong>
+    (Taj Mahal, Goa Beaches, Jaipur City, Kerala Backwaters y Leh Ladakh), los 999 usuarios solo
+    tienen <strong>3 combinaciones de preferencias</strong> (333 usuarios cada una) y las
+    calificaciones se distribuyen de forma casi uniforme entre 1 y 5 sin depender del tipo de
+    destino. Por ello, las métricas de ranking alcanzables están acotadas y el módulo se presenta
+    como prueba de concepto, no como evidencia de desempeño en producción.
   </p>
   <div class="table-wrap">
     <table>
       <caption>Tabla 16. Resumen del dataset del Módulo 3. Fuente: elaboración propia con datos de Mehra (2024).</caption>
       <thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Usuarios</td><td>999</td></tr>
-        <tr><td>Destinos</td><td>1.000</td></tr>
+        <tr><td>Usuarios</td><td>999 (858 con al menos una interacción)</td></tr>
+        <tr><td>Destinos</td><td>1.000 (5 destinos base repetidos 200 veces)</td></tr>
         <tr><td>Interacciones únicas</td><td>1.998</td></tr>
         <tr><td>Interacciones positivas (Rating ≥ 3)</td><td>1.167</td></tr>
-        <tr><td>Densidad de la matriz</td><td>0.20 %</td></tr>
-        <tr><td>Escala de ratings</td><td>[1.0, 5.0]</td></tr>
-        <tr><td>Rating medio</td><td>2.964</td></tr>
-        <tr><td>Usuarios con ≤ 1 interacción</td><td>39.34 %</td></tr>
-        <tr><td>Usuarios con ≤ 2 interacciones</td><td>67.37 %</td></tr>
-        <tr><td>Usuarios con ≤ 3 interacciones</td><td>86.89 %</td></tr>
-        <tr><td>Gini de popularidad observada</td><td>0.3832</td></tr>
-        <tr><td>Top-10 destinos concentran</td><td>3.20 % de las interacciones</td></tr>
+        <tr><td>Densidad de la matriz</td><td>0,20 %</td></tr>
+        <tr><td>Escala de ratings</td><td>[1,0; 5,0] (media 2,964)</td></tr>
+        <tr><td>Usuarios con ≤ 1 interacción</td><td>39,34 %</td></tr>
+        <tr><td>Usuarios con ≤ 2 interacciones</td><td>67,37 %</td></tr>
+        <tr><td>Usuarios con ≤ 3 interacciones</td><td>86,89 %</td></tr>
+        <tr><td>Gini de popularidad observada</td><td>0,3832</td></tr>
+        <tr><td>Top-10 destinos concentran</td><td>3,20 % de las interacciones</td></tr>
       </tbody>
     </table>
   </div>
 
   <h3 id="m3-descriptivo">5.3 Análisis descriptivo</h3>
   <p>
-    La distribución de interacciones refleja el problema clásico de escasez de datos en plataformas
-    turísticas emergentes (Figura 15). Del lado de la demanda, el promedio es de apenas 2,00
-    interacciones por usuario y el 67,37 % de los clientes registra dos o menos viajes o reseñas,
-    lo que limita la reconstrucción de historiales largos. Del lado de la oferta, la curva de
-    popularidad presenta una cola larga menos pronunciada que en catálogos reales (Gini observado de
-    0,3832; el Top-10 concentra solo el 3,20 % de las interacciones), debido a que los 1.000
-    registros del catálogo son variaciones sintéticas de cinco destinos base y las reservas se
-    reparten entre múltiples copias del mismo concepto.
+    La distribución de interacciones refleja una escasez extrema de señal (Figura 15). Del lado de
+    la demanda, el 39,34 % de los usuarios tiene una o ninguna interacción y el 67,37 % registra
+    dos o menos, lo que limita la reconstrucción de historiales largos. Del lado de la oferta, cada
+    destino recibe en promedio 2 interacciones (máximo 7), por lo que la curva de popularidad
+    muestra una desigualdad moderada (Gini observado de 0,3832; el Top-10 concentra solo el
+    3,20 % de las interacciones frente al 1,0 % esperado bajo uniformidad).
   </p>
 
   <div class="chart-card">
@@ -1076,9 +1080,7 @@
     <img src="assets/figuras/m3/fig1_cola_larga_interacciones.png" alt="Distribución de interacciones por usuario y destino" style="width:100%; margin-top:12px;">
     <p class="table-note">
       Figura 15. A la izquierda, frecuencia de interacciones por usuario; a la derecha, por destino.
-      Las dos curvas escalonadas revelan una base de clientes y destinos altamente dispersa: de los 999 usuarios, casi el 40 % tiene apenas una interacción registrada (alrededor de 130 no registran viajes positivos) y el máximo por cliente es 7. Del lado del catálogo, la mayoría de los 1.000 destinos recibe entre 0 y 2 reservas, sin superventas dominantes.
-
-      La agencia enfrenta un problema severo de arranque en frío (cold-start): casi 4 de cada 10 clientes no tienen historial suficiente para que un algoritmo tradicional deduzca sus gustos a partir de compras previas. En la operación real, depender exclusivamente del historial transaccional dejaría a la mitad de la base de clientes sin recomendaciones útiles, por lo que es indispensable capturar preferencias explícitas durante el registro en la app.
+      De los 999 usuarios, casi el 40 % tiene una o ninguna interacción registrada y el máximo por cliente es 7; del lado del catálogo, ninguno de los 1.000 destinos supera las 7 reservas. En la operación comercial, depender exclusivamente del historial transaccional dejaría a una gran parte de los clientes sin recomendaciones personalizadas, por lo que resulta indispensable capturar preferencias durante el registro y evaluar políticas de arranque en frío. Fuente: elaboración propia.
     </p>
   </div>
   <p>
@@ -1087,105 +1089,103 @@
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 17. Hipótesis sobre el comportamiento de los viajeros y resultado del contraste. Fuente: elaboración propia.</caption>
+      <caption>Tabla 17. Hipótesis sobre el comportamiento de los viajeros y resultado del contraste. Fuente: elaboración propia (<code>resultados/analisis_descriptivo_*.csv</code>).</caption>
       <thead><tr><th>Id</th><th>Hipótesis</th><th>Resultado y lectura operativa</th></tr></thead>
       <tbody>
         <tr>
           <td>H1</td>
-          <td>El género influye en la categoría de destino elegida</td>
-          <td>Rechazada: no hay diferencias significativas entre géneros, por lo que segmentar pauta por sexo no mejora la conversión.</td>
+          <td>El género influye en el tipo de destino elegida</td>
+          <td>Rechazada: las proporciones por categoría son casi idénticas entre mujeres y hombres (entre 18,8 % y 21,3 % en todos los tipos), por lo que segmentar pauta por sexo no mejora la conversión.</td>
         </tr>
         <tr>
           <td>H2</td>
           <td>Las preferencias declaradas al registrarse predicen el tipo de destino visitado</td>
-          <td>Confirmada parcialmente: aporta señal útil cuando no existe historial, multiplicando por 9 la cobertura en usuarios nuevos.</td>
+          <td>No se sostiene: solo el 42,3 % de las interacciones coincide con una preferencia declarada (41,9 % en positivas), frente al 40,0 % esperado al azar (2 de 5 tipos).</td>
         </tr>
         <tr>
           <td>H3</td>
           <td>Los grupos con niños prefieren Naturaleza o Playas sobre Ciudad o Histórico</td>
-          <td>Efecto débil: el 67 % de los registros corresponde a viajeros sin niños, por lo que la composición familiar tiene bajo peso discriminante.</td>
+          <td>Rechazada: con niños, la proporción de playas es incluso menor (18,3 % frente a 20,5 %) y la de naturaleza permanece igual (20,6 %).</td>
         </tr>
         <tr>
           <td>H4</td>
-          <td>Un subconjunto reducido de destinos concentra mayor demanda</td>
-          <td>Confirmada: el Top-10 acumula 3,20 % de las interacciones frente al ~1,0 % esperado bajo una distribución uniforme.</td>
+          <td>Los destinos con mayor puntaje de popularidad (<code>Popularity</code>) reciben más interacciones</td>
+          <td>Rechazada: la correlación de Spearman es \(\rho = -0{,}011\) (\(p = 0{,}72\)); que el Top-10 reúna 3,20 % es variación esperable por muestreo con tan pocas interacciones por destino.</td>
         </tr>
         <tr>
           <td>H5</td>
-          <td>La categoría temática condiciona la calificación otorgada</td>
-          <td>Rechazada: el rating medio oscila en un rango estrecho ([2,85; 3,10]) entre categorías, sin sesgo de satisfacción por tipo.</td>
+          <td>El tipo de destino condiciona la calificación otorgada</td>
+          <td>Rechazada: la calificación media oscila en un rango estrecho entre 2,90 (Nature) y 3,04 (Historical), sin sesgo de satisfacción por categoría.</td>
         </tr>
       </tbody>
     </table>
   </div>
+  <p>
+    El rechazo generalizado de estas cinco hipótesis confirma que el conjunto sintético posee muy
+    baja señal predictiva: ni los atributos demográficos ni las preferencias declaradas anticipan
+    el destino visitado, lo que explica por qué ningún modelo alcanza métricas absolutas altas.
+  </p>
 
   <h3 id="m3-particion">5.4 Partición</h3>
   <p>
-    Se usa <strong>Leave-One-Out estratificado por usuario</strong> con semilla 42.
-    Para cada usuario con tres o más interacciones positivas, se reserva una para
-    prueba, otra para validación y el resto va a entrenamiento. Para usuarios con dos
-    interacciones positivas, una va a prueba y la otra a entrenamiento. Para usuarios
-    con una sola, se va completa a entrenamiento. Se verifica con <code>assert</code>
-    que ningún par (usuario, destino) esté en dos particiones a la vez, así que no hay
-    fuga de información.
+    Se aplica <strong>Leave-One-Out estratificado por usuario</strong> con semilla fija
+    <code>SEED = 42</code> sobre las interacciones positivas (\(\text{Rating} \ge 3\)). Para cada
+    usuario con tres o más interacciones positivas, se reserva una para prueba, otra para
+    validación y el resto va a entrenamiento; para usuarios con dos positivas, una va a prueba y
+    otra a entrenamiento; para usuarios con una sola, va completa a entrenamiento. Un
+    <code>assert</code> en <code>preparacion_datos.py</code> verifica que ningún par
+    (usuario, destino) aparezca en dos particiones a la vez, evitando fugas de información.
   </p>
 
- <h3 id="m3-matematica">5.5 Fundamentación matemática del módulo</h3>
+  <h3 id="m3-matematica">5.5 Fundamentación matemática del módulo</h3>
   <p>
     <strong>Factorización matricial (SVD truncada).</strong> Dada la matriz dispersa de
-    interacciones positivas \(R \in \{0,1\}^{|U|\times|I|}\) (donde \(R_{ui} = 1\) si el viajero
-    \(u\) calificó el destino \(i\) con \(\text{Rating} \ge 3\)), la descomposición en valores
-    singulares truncada a \(d = 32\) factores latentes aproxima \(R \approx U_d \Sigma_d V_d^{\top}\).
-    El puntaje de afinidad se calcula como el producto interno
-    \(\hat{r}_{ui} = \mathbf{p}_u^{\top}\mathbf{q}_i\), con
-    \(\mathbf{p}_u = (U_d\Sigma_d^{1/2})_u\) y \(\mathbf{q}_i = (V_d\Sigma_d^{1/2})_i\). En la
-    operación comercial, este método extrae patrones colaborativos globales, pero depende
-    estrictamente del historial: ante un cliente nuevo sin reservas previas (\(\mathbf{p}_u = \mathbf{0}\)),
-    no puede generar recomendaciones personalizadas.
+    interacciones \(R \in \mathbb{R}^{|U|\times|I|}\), la descomposición en valores singulares
+    truncada a \(d = 32\) componentes aproxima \(R \approx U_d \Sigma_d V_d^{\top}\). El puntaje
+    de afinidad se obtiene como el producto interno \(\hat{r}_{ui} = \mathbf{p}_u^{\top}\mathbf{q}_i\).
+    En operación, este método captura patrones colaborativos globales, pero ante un cliente nuevo
+    sin reservas previas (\(\mathbf{p}_u = \mathbf{0}\)) no puede generar recomendaciones
+    personalizadas.
   </p>
 
   <p>
-    <strong>Arquitectura Two-Tower.</strong> Para superar la limitación del arranque en frío e
-    integrar señales de perfil, cada entidad se proyecta mediante dos redes neuronales
-    independientes a un espacio latente compartido de dimensión \(d = 32\). La torre de usuario
-    recibe el embedding de identidad \(\mathbf{e}_u \in \mathbb{R}^{32}\) concatenado con los
-    \(10\) atributos demográficos y de preferencia \(\mathbf{x}_u \in \mathbb{R}^{10}\); la torre
-    de destino recibe el embedding \(\mathbf{e}_i \in \mathbb{R}^{32}\) concatenado con los \(16\)
-    atributos temáticos, geográficos y estacionales del catálogo \(\mathbf{x}_i \in \mathbb{R}^{16}\):
+    <strong>Arquitectura Two-Tower.</strong> Para integrar atributos de perfil y atender clientes
+    sin historial, usuario y destino se proyectan mediante dos redes neuronales independientes a
+    un espacio latente compartido de dimensión \(d = 32\). La torre de usuario recibe el embedding
+    de identidad \(\mathbf{e}_u \in \mathbb{R}^{32}\) concatenado con los \(10\) atributos de
+    perfil \(\mathbf{x}_u \in \mathbb{R}^{10}\); la torre de destino recibe el embedding
+    \(\mathbf{e}_i \in \mathbb{R}^{32}\) concatenado con los \(16\) atributos del catálogo
+    \(\mathbf{x}_i \in \mathbb{R}^{16}\):
   </p>
   <div class="formula-box"><div class="formula-label">Proyección de las torres de usuario y destino</div>
     <div class="math">\[\mathbf{u} = \operatorname{L2Norm}\Big(W_2^{(u)}\operatorname{Dropout}\big(\operatorname{ReLU}(W_1^{(u)}[\mathbf{e}_u;\mathbf{x}_u]+\mathbf{b}_1^{(u)})\big)+\mathbf{b}_2^{(u)}\Big)\]</div>
     <div class="math">\[\mathbf{v} = \operatorname{L2Norm}\Big(W_2^{(i)}\operatorname{Dropout}\big(\operatorname{ReLU}(W_1^{(i)}[\mathbf{e}_i;\mathbf{x}_i]+\mathbf{b}_1^{(i)})\big)+\mathbf{b}_2^{(i)}\Big)\]</div>
-    <div class="math">\[\hat{s}(u,i) = \mathbf{u}^{\top}\mathbf{v} \in [-1, 1]\]</div>
+    <div class="math">\[\hat{s}(u,i) = 5\,\mathbf{u}^{\top}\mathbf{v} \in [-5, 5]\]</div>
   </div>
   <p>
-    Al aplicar normalización L2 (\(\operatorname{L2Norm}(\mathbf{z}) = \mathbf{z}/\lVert\mathbf{z}\rVert_2\))
-    en ambas salidas, el producto punto \(\hat{s}(u,i)\) equivale exactamente a la similitud coseno
-    en la hiperesfera unitaria. Durante el entrenamiento se aplica <em>cold-start dropout</em>
-    (\(\mathbf{e}_u = \mathbf{0}\) con probabilidad \(p_{\text{cold}} = 0{,}20\)), forzando a la
-    red a inferir afinidades solo a partir de \(\mathbf{x}_u\) cuando un cliente nuevo ingresa a la
-    aplicación.
+    Al aplicar normalización L2 en ambas salidas, el producto punto \(\mathbf{u}^{\top}\mathbf{v}\)
+    corresponde a la similitud coseno, escalada por un factor de \(5\) para dar rango dinámico a
+    la función logística. Durante el entrenamiento se aplica <em>cold-start dropout</em>
+    (\(\mathbf{e}_u = \mathbf{0}\) con probabilidad \(p_{\text{cold}} = 0{,}30\)), forzando a la
+    red a inferir afinidades solo a partir de \(\mathbf{x}_u\) cuando ingresa un cliente nuevo.
   </p>
 
   <p>
-    <strong>Pérdida BPR (Bayesian Personalized Ranking).</strong> En recomendación turística no
-    interesa predecir una calificación numérica aislada, sino ordenar correctamente los destinos
-    que el cliente elegiría frente a los que ignoraría. Siguiendo a Rendle et al. (2009), para cada
-    par observado \((u, i^+)\) se muestrean \(M = 5\) destinos no visitados \(i^-\) con
-    probabilidad proporcional a su popularidad suavizada \(P(i^-) \propto f(i^-)^{0{,}75}\),
-    penalizando así los falsos positivos obvios. Modelando la probabilidad de preferir \(i^+\)
-    sobre \(i^-\) mediante la función logística \(\sigma(\hat{s}(u,i^+)-\hat{s}(u,i^-))\),
-    maximizar la verosimilitud posterior con regularización L2 equivale a minimizar:
+    <strong>Pérdida BPR (Bayesian Personalized Ranking).</strong> Siguiendo a Rendle et al.
+    (2009), en lugar de predecir una nota aislada se optimiza el orden relativo: para cada par
+    observado \((u, i^+)\) se muestrean \(M = 5\) destinos no visitados \(i^-\) con probabilidad
+    proporcional a \((f(i^-)+1)^{0{,}75}\), minimizando:
   </p>
   <div class="formula-box"><div class="formula-label">Función objetivo BPR</div>
     <div class="math">\[\mathcal{L}_{\text{BPR}} = -\frac{1}{|\mathcal{D}_S|}\sum_{(u,i^+,i^-)\in\mathcal{D}_S}\ln\sigma\!\big(\hat{s}(u,i^+)-\hat{s}(u,i^-)\big) + \lambda\lVert\Theta\rVert_2^2\]</div>
   </div>
 
   <p>
-    <strong>Métricas de evaluación en el Top-\(K\).</strong> Sea \(L_u^{(K)} = [i_1,\dots,i_K]\) la
-    lista ordenada de los \(K\) destinos con mayor puntaje para el usuario \(u\) (excluyendo sus
-    destinos ya visitados en entrenamiento) y \(T_u\) el conjunto de destinos relevantes reservados
-    en prueba (\(U_{\text{eval}}\) es el subconjunto de usuarios con \(|T_u| \ge 1\)):
+    <strong>Métricas de evaluación en el Top-\(K\) (<code>@10</code>).</strong> En todo el módulo
+    el sufijo <code>@10</code> indica que las métricas se calculan sobre la lista ordenada
+    \(L_u^{(10)} = [i_1,\dots,i_{10}]\) de los 10 primeros destinos recomendados al usuario \(u\)
+    (excluyendo los destinos que ya visitó en entrenamiento), comparada contra su destino oculto
+    de prueba \(T_u\):
   </p>
   <div class="formula-box"><div class="formula-label">Precision@K, Recall@K, NDCG@K y Cobertura del catálogo</div>
     <div class="math">\[\text{Precision@}K = \frac{1}{|U_{\text{eval}}|}\sum_{u\in U_{\text{eval}}}\frac{|L_u^{(K)}\cap T_u|}{K},\qquad \text{Recall@}K = \frac{1}{|U_{\text{eval}}|}\sum_{u\in U_{\text{eval}}}\frac{|L_u^{(K)}\cap T_u|}{|T_u|}\]</div>
@@ -1193,50 +1193,48 @@
     <div class="math">\[\text{Cobertura@}K = \frac{\left|\bigcup_{u\in U_{\text{eval}}} L_u^{(K)}\right|}{|I|}\]</div>
   </div>
   <p>
-    En el esquema Leave-One-Out (\(|T_u| = 1\)), \(\text{IDCG}_u@K = 1\) y \(\text{NDCG@}K\)
-    pondera logarítmicamente la posición \(r\): un acierto en la primera tarjeta de la app vale
-    \(1{,}0\), mientras que en la décima vale \(0{,}289\), reflejando la atención real del usuario
-    en pantalla. Por su parte, \(\text{Cobertura@}K\) mide qué fracción de los \(|I| = 1.000\)
-    destinos del portafolio recibe exposición comercial efectiva.
+    En términos operativos, <code>Recall@10</code> indica qué proporción de clientes recibe su
+    destino de interés dentro de las 10 tarjetas iniciales, mientras que <code>NDCG@10</code>
+    (<em>Normalized Discounted Cumulative Gain</em>) premia que ese acierto aparezca lo más arriba
+    posible en el carrusel: acertar en la primera posición vale \(1{,}0\), mientras que hacerlo
+    en la décima vale \(0{,}289\). Por su parte, <code>Cobertura@10</code> mide qué porcentaje de
+    los 1.000 destinos del portafolio llega a mostrarse al menos una vez.
   </p>
 
   <h3 id="m3-modelos">5.6 Modelos de referencia y red neuronal</h3>
   <p>
-    Para garantizar una comparación justa, los tres modelos se entrenaron y evaluaron bajo
-    exactamente las mismas particiones, la misma exclusión de destinos ya visitados por cada cliente
-    y las mismas métricas. Como referencias se implementaron <strong>Popularidad</strong> (un
-    ranking global no personalizado que sirve como línea base comercial mínima) y
-    <strong>SVD truncada</strong> (factorización matricial de 32 factores latentes, que captura el
-    16,43 % de la varianza de las interacciones). Como arquitectura neuronal se diseñó una red
-    <strong>Two-Tower entrenada con pérdida BPR</strong>, elegida porque en entornos reales permite
-    precalcular los vectores de todo el catálogo y responder consultas en milisegundos mediante
-    producto punto, además de integrar atributos de perfil para atender clientes nuevos.
+    Los tres modelos comparten exactamente el mismo preprocesamiento, la misma exclusión de
+    ítems vistos y las mismas particiones: <strong>Popularidad</strong> (ranking global de los
+    destinos con más interacciones positivas en entrenamiento), <strong>SVD truncada</strong>
+    (32 componentes sobre la matriz de calificaciones, que explica el 16,43 % de la varianza) y
+    <strong>Two-Tower BPR</strong> (<strong>74.016 parámetros entrenables</strong>, Figura 16),
+    elegida porque permite precalcular los vectores del catálogo y servir recomendaciones en
+    milisegundos.
   </p>
   <p>
-    La torre de usuario concatena un embedding de identidad (\(999 \times 32\)) con las 10 variables
-    del perfil y pasa por <code>Linear(42→64) + ReLU + Dropout(0.25) + Linear(64→32) + L2Norm</code>.
-    La torre de destino replica la estructura con embedding (\(1.000 \times 32\)) y 16 atributos
-    temáticos y geográficos, pasando por <code>Linear(48→64)</code> y el mismo bloque de salida
-    (Figura 16). El entrenamiento emplea AdamW (tasa de aprendizaje \(0{,}003\), decaimiento de
-    pesos \(5\times 10^{-4}\)), 5 negativos por positivo muestreados con distribución suavizada
-    \(p^{0{,}75}\), recorte de gradiente en \(5{,}0\) y parada temprana con paciencia de 7 épocas,
-    sumando <strong>74.016 parámetros entrenables</strong>.
+    Se evaluaron 6 configuraciones de hiperparámetros definidas en <code>config.py</code> usando
+    NDCG@10 de validación como criterio (Figura 17). La búsqueda favoreció a <strong>C3</strong>
+    (embedding 32, capa oculta 64, tasa de aprendizaje \(0{,}003\) y dropout \(0{,}25\), con
+    NDCG@10 de validación de 0,01486), seguida de C5 (0,01110) y C4 (tasa \(0{,}001\), 0,00877);
+    en contraste, C2 (embedding 16 y tasa \(0{,}001\)) no logró separar pares positivos de
+    negativos (0,00000).
   </p>
   <p>
-    Se exploraron 6 configuraciones de hiperparámetros en validación (Figura 17). La mejor fue
-    <strong>C3</strong> (embedding de 32, capa oculta de 64, tasa \(0{,}003\) y dropout \(0{,}25\)),
-    que alcanzó un desempeño de ordenamiento en validación de 0,01486 en la época 9 (décima época
-    de entrenamiento, Figura 18). En contraste, C2 (tasa \(0{,}001\) y embedding 16) se estancó en
-    la primera época al no lograr separar pares positivos de negativos. El registro completo se
-    conserva en <code>resultados/busqueda_hiperparametros.csv</code>.
+    <strong>Nota de consistencia.</strong> Aunque la exploración de una sola semilla favoreció a
+    C3 (\(\text{lr} = 0{,}003\)), las 30 corridas finales y el modelo guardado en
+    <code>modelos/</code> emplean los hiperparámetros por defecto centralizados en
+    <code>config.py</code>, correspondientes a <strong>C4</strong> (\(\text{lr} = 0{,}001\),
+    misma arquitectura y mismos 74.016 parámetros, con parada temprana mostrada en la Figura 18).
+    Dado que la partición de validación contiene solo 114 usuarios y el NDCG@10 de una sola semilla
+    presenta alta varianza, la diferencia entre C3 y C4 no es concluyente y se reporta aquí de
+    forma transparente.
   </p>
 
   <div class="chart-card">
     <div class="chart-head"><div><h3>Figura 16. Arquitectura Two-Tower BPR.</h3></div></div>
     <img src="assets/figuras/m3/fig0_arquitectura_twotower.png" alt="Diagrama de la arquitectura Two-Tower BPR con 74016 parámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 16. Arquitectura Two-Tower BPR (74.016 parámetros entrenables). La red separa el procesamiento del cliente (torre izquierda: embedding de identidad + 10 variables de perfil) y del destino (torre derecha: embedding + 16 atributos del producto turístico), comprimiendo ambos en vectores normalizados de 32 dimensiones que se comparan mediante producto punto (similitud coseno escalada), con un total de 74.016 parámetros entrenables. 
-      Esta separación tiene un impacto directo en velocidad y costos de infraestructura: en producción, la empresa puede precalcular y almacenar una sola vez los vectores de los 1.000 destinos y calcular en milisegundos la afinidad cuando un cliente abre la aplicación. Además, al combinar identidad con atributos del perfil, la plataforma puede recomendar destinos tanto a viajeros frecuentes como a usuarios recién registrados sin detener el servicio. Fuente: elaboración propia.
+      Figura 16. Arquitectura Two-Tower BPR (74.016 parámetros entrenables). La red procesa por separado al cliente (torre izquierda: embedding de identidad + 10 variables de perfil) y al destino (torre derecha: embedding + 16 atributos del catálogo), proyectando ambos a vectores normalizados de 32 dimensiones comparados mediante producto punto escalado. En producción, la empresa puede precalcular una sola vez los vectores de los 1.000 destinos y calcular la afinidad en milisegundos al abrir la aplicación. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1244,8 +1242,7 @@
     <div class="chart-head"><div><h3>Figura 17. Búsqueda de hiperparámetros en validación.</h3></div></div>
     <img src="assets/figuras/m3/fig3_busqueda_hiperparametros.png" alt="Resultados de búsqueda de hiperparámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 17. Desempeño de ordenamiento en validación para las 6 configuraciones evaluadas. De las seis configuraciones evaluadas, C3 (embedding de 32, tasa de aprendizaje 0,003 y dropout de 0,25) logra el mayor desempeño en validación (0,01486). Al duplicar el tamaño del embedding a 64 (C6, 164.416 parámetros) el rendimiento cae a 0,00846, mientras que reducir demasiado la capacidad (C2, embedding 16 y tasa 0,001) impide que el modelo aprenda (0,00000).
-      En catálogos turísticos con pocos viajes por cliente, una red más grande no vende más: aumentar el tamaño del modelo por encima de 32 dimensiones provoca que la red memorice casos aislados en lugar de detectar patrones comerciales generalizables. Calibrar la arquitectura en C3 garantiza el máximo acierto posible sin desperdiciar memoria ni tiempo de cómputo en servidores. Fuente: elaboración propia.
+      Figura 17. NDCG@10 de validación para las 6 configuraciones evaluadas en <code>config.py</code>. Las arquitecturas de 32 dimensiones (C3, C4, C5) superan tanto a las redes demasiado pequeñas (C2, estancada en 0,00000) como a duplicar la capacidad a 64 dimensiones (C6, 164.416 parámetros, donde el NDCG@10 cae a 0,00846 por sobreajuste sobre un conjunto disperso). Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1253,61 +1250,54 @@
     <div class="chart-head"><div><h3>Figura 18. Curvas de aprendizaje con parada temprana.</h3></div></div>
     <img src="assets/figuras/m3/fig2_curvas_aprendizaje_early_stopping.png" alt="Curvas de aprendizaje y early stopping" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 18. Evolución de la pérdida BPR de entrenamiento y de la métrica de validación por
-      época. La pérdida de entrenamiento (línea roja) desciende de forma continua desde 0,74 hasta 0,35 en la época 16, pero la métrica de validación (línea oscura) alcanza su pico máximo en la época 9 (~0,0205) y a partir de ahí se desploma hasta 0,000 en la época 13.
-      Si el equipo técnico entrenara el modelo hasta agotar las 16 épocas guiándose solo por el error interno, desplegaría un recomendador memorizado incapaz de acertar ante nuevos comportamientos de compra. La parada temprana en la época 9 actúa como un seguro de calidad operativo: congela el modelo exactamente en el punto donde mejor generaliza hacia clientes futuros. Fuente: elaboración propia.
+      Figura 18. Evolución de la pérdida BPR de entrenamiento y del NDCG@10 de validación por época con parada temprana (paciencia de 7 épocas). Mientras la pérdida de entrenamiento desciende de forma continua, el desempeño en validación alcanza su máximo temprano y luego se degrada por memorización, por lo que la parada temprana congela los pesos en el punto de mejor generalización. Fuente: elaboración propia.
     </p>
   </div>
 
   <h3 id="m3-resultados">5.7 Resultados</h3>
   <p>
-    Las métricas de ranking definidas en la sección 5.5 se evalúan en el corte principal
-    \(K = 10\) (denotado <code>@10</code>, correspondiente a las diez tarjetas visibles en la
-    pantalla inicial de la aplicación y el correo de bienvenida). La Tabla 18 presenta el
-    desempeño en prueba sobre la corrida base (semilla 42).
+    La Tabla 18 presenta el desempeño en prueba (\(K = 10\)) sobre la partición de referencia con
+    semilla única 42 (<code>resultados/evaluacion_todos_k10.csv</code>).
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 18. Evaluación comparativa en prueba (K=10, semilla 42). Fuente: elaboración propia.</caption>
+      <caption>Tabla 18. Evaluación comparativa en prueba con semilla única 42 (K=10). Fuente: elaboración propia.</caption>
       <thead><tr><th>Modelo</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th><th>Parámetros</th><th>Tiempo (s)</th></tr></thead>
       <tbody>
         <tr><td>Popularidad</td><td>0,0003</td><td>0,0031</td><td>0,0012</td><td>1,5 %</td><td>0</td><td>0,013</td></tr>
         <tr><td>SVD (dim=32)</td><td>0,0006</td><td>0,0062</td><td>0,0040</td><td>10,4 %</td><td>63.968</td><td>0,038</td></tr>
-        <tr><td><strong>Two-Tower BPR</strong></td><td><strong>0,0015</strong></td><td><strong>0,0154</strong></td><td><strong>0,0069</strong></td><td><strong>11,1 %</strong></td><td><strong>74.016</strong></td><td>3,096</td></tr>
+        <tr><td><strong>Two-Tower BPR</strong></td><td><strong>0,0015</strong></td><td><strong>0,0154</strong></td><td><strong>0,0069</strong></td><td><strong>11,1 %</strong></td><td><strong>74.016</strong></td><td>3,100</td></tr>
       </tbody>
     </table>
   </div>
   <p>
-    En la corrida base, la red multiplica por 5,7 el ordenamiento de Popularidad (+475 %) y supera
-    en 73 % a SVD, además de ampliar la fracción del catálogo expuesto de 1,5 % a 11,1 %. En
-    términos absolutos los índices son bajos para los tres enfoques: al existir 1.000 destinos y un
-    único ítem relevante oculto por usuario en prueba, seleccionar 10 opciones al azar arroja un
-    valor esperado de 0,00455, techo impuesto por la baja densidad del conjunto (0,20 %).
+    En esa única partición, la red obtiene el mejor NDCG@10 (0,0069 frente a 0,0040 de SVD y
+    0,0012 de Popularidad) y amplía la cobertura del catálogo de 1,5 % a 11,1 %. Sin embargo,
+    evaluar una sola semilla con 324 usuarios de prueba y un único acierto posible por usuario es
+    muy sensible al azar de la partición (un solo acierto adicional cambia el Recall@10 en 0,0031).
   </p>
   <p>
-    Para comprobar si la ventaja observada en la semilla 42 es reproducible o producto del azar en
-    la partición, se ejecutaron 30 semillas independientes (Figura 19). Two-Tower BPR registró una
-    media de <strong>0,0056 ± 0,0030</strong> (rango [0,0000; 0,0124]), frente a
-    <strong>0,0054 ± 0,0029</strong> de SVD (rango [0,0013; 0,0156]) y
-    <strong>0,0044 ± 0,0024</strong> de Popularidad (rango [0,0009; 0,0092]). La diferencia media
-    de 4 % frente a SVD cae dentro de la variabilidad entre semillas y no es estadísticamente
-    concluyente; además, SVD alcanza un pico superior en su mejor semilla (0,0156) y nunca cae a
-    cero, mientras que la red presenta mayor inestabilidad. En términos prácticos, la red supera de
-    forma consistente a la recomendación genérica por popularidad, pero no domina a la
-    factorización matricial cuando el historial por cliente es tan escaso.
+    Para obtener una conclusión rigurosa, se evaluaron los tres modelos sobre <strong>30 particiones
+    y semillas independientes</strong> (semillas 42 a 71, <code>comparar.py</code>, Figura 19).
+    Two-Tower BPR alcanzó un NDCG@10 medio de <strong>0,0056 ± 0,0030</strong> (rango
+    [0,0000; 0,0124]), frente a <strong>0,0054 ± 0,0029</strong> de SVD (rango [0,0013; 0,0156]) y
+    <strong>0,0044 ± 0,0024</strong> de Popularidad (rango [0,0009; 0,0092]). Aunque la red supera
+    a SVD en 17 de 30 semillas y a Popularidad en 20 de 30, las <strong>pruebas pareadas de
+    Wilcoxon</strong> confirman que <strong>ninguna diferencia es estadísticamente significativa
+    al 5 %</strong> (\(p = 0{,}45\) frente a SVD; \(p = 0{,}052\) frente a Popularidad;
+    \(p = 0{,}21\) entre SVD y Popularidad). De hecho, la variación entre particiones pesa más que
+    la diferencia entre modelos: Popularidad oscila entre 0,0009 y 0,0092 según la semilla.
   </p>
   <p>
-    Las Figuras 20, 21 y 22 complementan la evaluación técnica analizando la sensibilidad al tamaño
-    de lista, la concentración comercial del catálogo y la estructura latente aprendida.
+    Las Figuras 20, 21 y 22 complementan el análisis mostrando la evolución de las métricas al
+    ampliar \(K\), la concentración comercial del catálogo y la estructura latente de los destinos.
   </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 19. Diagrama de caja del desempeño en el Top-10 a lo largo de 30 semillas.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 19. Diagrama de caja del NDCG@10 en prueba a lo largo de 30 semillas.</h3></div></div>
     <img src="assets/figuras/m3/fig_boxplot_ndcg10.png" alt="Boxplot de NDCG@10 en 30 semillas por modelo" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 19. Distribución de la métrica de ordenamiento en prueba en 30 semillas (el rombo
-      blanco marca la media). Al repetir la evaluación en 30 particiones distintas, Two-Tower BPR obtiene la mediana y la media más altas (rombo blanco en 0,0056), superando consistentemente a Popularidad (0,0044), pero presenta una caja más ancha y un mínimo que toca 0,0000, solapándose con SVD (media 0,0054 y un pico aislado de 0,0156).
-      Este gráfico obliga a tomar una decisión gerencial prudente: aunque la red neuronal logra el mejor promedio y habilita recomendaciones personalizadas en arranque en frío, su desempeño oscila cuando el historial por usuario es extremadamente escaso. En la operación real, esto significa que la red no debe reemplazar a ciegas los sistemas actuales con los datos sintéticos disponibles; requiere validación mediante pruebas A/B con reservas reales antes de asumir todo el tráfico comercial. Fuente: elaboración propia.
+      Figura 19. Distribución de NDCG@10 en prueba sobre 30 particiones y semillas (el rombo blanco marca la media). Two-Tower BPR logra la media más alta (0,0056), pero su distribución se solapa ampliamente con SVD (0,0054, Wilcoxon p = 0,45) y presenta mayor dispersión, llegando a 0,0000 en su peor partición. En la práctica, esto indica que la red no debe reemplazar sin validación a los métodos clásicos mientras no se cuente con datos reales más densos y pruebas A/B en producción. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1315,9 +1305,7 @@
     <div class="chart-head"><div><h3>Figura 20. Precision, Recall y NDCG en función de la longitud de lista K.</h3></div></div>
     <img src="assets/figuras/m3/fig4_metricas_vs_k.png" alt="Métricas vs K para los tres modelos" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 20. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de \(K=1\) a
-      \(K=20\). Al ampliar el número de destinos mostrados (\(K\)) de 1 a 20, tanto Recall@K como NDCG@K crecen de manera sostenida en los tres modelos, y la curva verde de Two-Tower BPR mantiene una ventaja clara sobre SVD y Popularidad a partir de \(K = 10\).
-      Traduce una métrica matemática en una decisión de diseño de producto (UX): mostrar solo 3 o 5 destinos en la pantalla principal limita drásticamente la probabilidad de coincidir con el interés del viajero. Configurar la vitrina principal con 10 tarjetas visibles (y un botón de «Explorar más» hasta 20 opciones) maximiza la tasa de descubrimiento sin saturar visualmente al cliente en dispositivos móviles. Fuente: elaboración propia.
+      Figura 20. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de \(K=1\) a \(K=20\). Recall@K y NDCG@K crecen de manera sostenida a medida que se muestran más opciones. Desde el diseño de producto (UX), presentar 10 tarjetas en la vitrina principal y habilitar un botón «Ver más» hasta 20 opciones maximiza el descubrimiento de catálogo sin saturar la interfaz móvil. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1325,8 +1313,7 @@
     <div class="chart-head"><div><h3>Figura 21. Curvas de Lorenz de concentración de recomendaciones (Top-10).</h3></div></div>
     <img src="assets/figuras/m3/fig5_concentracion_lorenz_gini.png" alt="Curvas de Lorenz de concentración de recomendaciones" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 21. Desigualdad en la exposición del catálogo. Las tres curvas se mantienen pegadas al eje horizontal hasta superar el 88 % del catálogo y suben de forma vertical al final. Popularidad concentra todas sus recomendaciones en apenas el 1,5 % de los destinos (Gini = 0,990), mientras que Two-Tower BPR amplía la cobertura casi ocho veces hasta el 11,8 %, pero mantiene un índice de desigualdad muy alto (Gini = 0,958).
-      Este es el hallazgo más crítico para el área de operaciones: aunque la red diversifica mucho más que un ranking genérico, sigue concentrando casi toda la visibilidad comercial en menos del 12 % del catálogo (118 de 1.000 destinos). Si se publica sin filtros, el sistema provocaría sobreventa y congestión en los corredores más populares (Taj Mahal y Leh Ladakh) mientras deja 882 paquetes turísticos sin demanda. En producción es obligatorio añadir una regla de diversificación (reranking) que reparta la exposición según la disponibilidad real de cupos. Fuente: elaboración propia.
+      Figura 21. Desigualdad en la exposición del catálogo. Popularidad concentra todas sus recomendaciones en el 1,5 % de los destinos (Gini = 0,990), mientras que Two-Tower BPR amplía la cobertura hasta el 11,8 % (118 de 1.000 destinos), pero mantiene un índice de Gini de 0,9583. Si se despliega sin filtros, el sistema concentrará la demanda en pocos paquetes turísticos (Taj Mahal y Leh Ladakh) y dejará 882 destinos sin exposición. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1334,102 +1321,104 @@
     <div class="chart-head"><div><h3>Figura 22. Proyección t-SNE de los embeddings aprendidos de destinos.</h3></div></div>
     <img src="assets/figuras/m3/fig6_embeddings_destinos_tsne.png" alt="Proyección t-SNE de embeddings por tipo de destino" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 22. Proyección bidimensional (t-SNE) de los vectores finales de la torre de destino
-      (\(n=200\) por categoría). Al proyectar en dos dimensiones los vectores internos aprendidos por la torre de destino, los 1.000 paquetes se agrupan en cinco islas completamente separadas y compactas correspondientes a Adventure, Beach, City, Historical y Nature (\(n = 200\) cada una).
-      Demuestra que la red neuronal entendió la estructura comercial del catálogo sin reglas manuales: incluso cuando un paquete turístico tiene pocas reservas históricas, el modelo sabe qué destinos son sustitutos temáticos entre sí. En la práctica, esto permite construir funcionalidades de alto valor comercial como «Destinos similares si este paquete está agotado» o campañas cruzadas por estilo de viaje. Fuente: elaboración propia.
+      Figura 22. Proyección bidimensional (t-SNE) de los vectores finales de la torre de destino (\(n=200\) por categoría). Los 1.000 paquetes se agrupan en cinco clústeres separados correspondientes a Adventure, Beaches, City, Historical y Nature. Esto confirma que la red captura la estructura temática del portafolio y permite habilitar recomendaciones de productos sustitutos cuando un paquete tiene baja disponibilidad. Fuente: elaboración propia.
     </p>
   </div>
 
   <h3 id="m3-negocio">5.8 Preguntas de negocio</h3>
   <h4>P1. Adquisición de clientes nuevos (arranque en frío)</h4>
   <p>
-    Cuando un viajero descarga la aplicación por primera vez no existe historial de compras, lo que
-    inutiliza a SVD. Se evaluaron dos políticas sobre los \(N = 324\) usuarios de prueba simulados
-    sin historial: mostrar el Top-10 general por popularidad frente a un esquema híbrido que
-    pondera las preferencias declaradas en el registro (70 %) y la popularidad normalizada (30 %),
-    como resume la Tabla 19.
+    Cuando un viajero descarga la aplicación por primera vez no tiene historial de reservas, lo
+    que inutiliza a SVD. Se evaluaron tres políticas sobre los \(N = 324\) usuarios de prueba
+    simulados sin historial: Top-10 por popularidad, un esquema híbrido (70 % preferencias
+    declaradas + 30 % popularidad normalizada) y la red Two-Tower con el embedding de identidad en
+    cero (\(\mathbf{e}_u = \mathbf{0}\)), como resume la Tabla 19.
   </p>
   <div class="table-wrap">
     <table>
-      <caption>Tabla 19. Arranque en frío (cold-start): comparación de estrategias en prueba (K=10). Fuente: elaboración propia.</caption>
+      <caption>Tabla 19. Arranque en frío (cold-start): comparación de tres estrategias en prueba (K=10). Fuente: elaboración propia (<code>simulacion_cold_start_k10.csv</code> y <code>comparacion_cold_start.csv</code>).</caption>
       <thead><tr><th>Estrategia</th><th>Precision@10</th><th>Recall@10</th><th>NDCG@10</th><th>Cobertura</th></tr></thead>
       <tbody>
         <tr><td>1. Top-10 Popularidad</td><td>0,0012</td><td>0,0123</td><td>0,0054</td><td>0,3 %</td></tr>
-        <tr><td><strong>2. Híbrido Preferencias + Popularidad</strong></td><td><strong>0,0015</strong></td><td><strong>0,0154</strong></td><td><strong>0,0055</strong></td><td><strong>2,7 %</strong></td></tr>
+        <tr><td>2. Híbrido: preferencias (0,70) + popularidad (0,30)</td><td><strong>0,0015</strong></td><td><strong>0,0154</strong></td><td><strong>0,0055</strong></td><td>2,7 %</td></tr>
+        <tr><td><strong>3. Two-Tower sin embedding de identidad</strong></td><td>0,0012</td><td>0,0123</td><td>0,0050</td><td><strong>7,3 %</strong></td></tr>
       </tbody>
     </table>
   </div>
   <p>
-    <strong>Decisión operativa.</strong> El esquema híbrido incrementa en 25 % el acierto en las
-    primeras diez opciones y multiplica por 9 la diversidad del catálogo mostrado al usuario nuevo
-    (de 0,3 % a 2,7 %). En la operación comercial, esto justifica mantener un paso breve de
-    selección de intereses durante el registro en la app, ya que evita ofrecer exactamente la misma
-    vitrina genérica a todos los prospectos.
+    <strong>Decisión operativa.</strong> En exactitud las tres políticas son prácticamente
+    indistinguibles (pasar de 0,0012 a 0,0015 equivale a un solo acierto adicional sobre 3.240
+    recomendaciones, coherente con el rechazo de H2). Sin embargo, el híbrido y la red sin
+    embedding de identidad <strong>diversifican drásticamente el catálogo</strong> frente a
+    Popularidad pura, elevando la cobertura de 0,3 % a 2,7 % y 7,3 %, respectivamente. Por ello,
+    en producción conviene utilizar la red neuronal o el esquema híbrido en lugar del ranking
+    genérico por popularidad, sujetando cualquier mejora en conversión a validación A/B con datos
+    reales.
   </p>
 
   <h4>P2. Riesgo de concentración y gestión de inventario</h4>
   <p>
-    En el Top-10 generado por la red, el índice de Gini sube a 0,9583, la cobertura es de
-    11,80 % (118 de los 1.000 destinos), los 10 destinos líderes acaparan el 43,53 % de todas las
-    impresiones y los 50 primeros concentran el 88,75 %. Frente a la distribución histórica de
-    reservas (Gini de 0,3832 y Top-10 con 3,20 %), el modelo amplifica 2,5 veces la concentración
-    (Figura 21).
+    En el Top-10 generado por la red para toda la base de usuarios, el índice de Gini sube a
+    0,9583, la cobertura es de 11,80 % (118 de los 1.000 destinos), los 10 destinos líderes
+    acaparan el 43,53 % de todas las impresiones y los 50 primeros concentran el 88,75 %. Frente
+    a la distribución histórica de reservas (Gini de 0,3832 y Top-10 con 3,20 %), el modelo
+    amplifica 2,5 veces la concentración (Figura 21).
   </p>
   <p>
-    <strong>Decisión operativa.</strong> Desplegar el puntaje puro sin postprocesamiento generaría
-    cuellos de botella comerciales: desviaría casi toda la demanda hacia variantes de Taj Mahal y
-    Leh Ladakh, saturando cupos en dos corredores mientras 882 destinos del catálogo quedan sin
-    exposición. Antes de llevar el sistema a producción se debe incorporar una capa de
-    diversificación en el ordenamiento (por ejemplo, Maximal Marginal Relevance o penalización por
-    frecuencia de exposición) para equilibrar relevancia y ocupación del portafolio.
+    <strong>Decisión operativa.</strong> Publicar las recomendaciones sin postprocesamiento
+    desviaría la demanda hacia variantes de Taj Mahal y Leh Ladakh, saturando cupos en dos
+    corredores mientras 882 destinos del catálogo quedan sin visibilidad. Antes del despliegue se
+    debe incorporar una capa de diversificación (<em>Maximal Marginal Relevance</em>, ajuste de
+    temperatura o penalización por popularidad) para equilibrar relevancia y ocupación del
+    portafolio.
   </p>
 
   <h4>P3. Focalización de campaña promocional</h4>
   <p>
-    Para orientar el presupuesto de mercadeo directo se segmentaron los 999 clientes en 5 clústeres
-    mediante K-Means sobre sus atributos de perfil y se identificó el destino de mayor afinidad por
-    segmento: los clústeres 0 y 1 responden mejor a Taj Mahal, mientras que los clústeres 2, 3 y 4
-    se inclinan por Leh Ladakh. Bajo supuestos conservadores de correo promocional (tasa de clic
-    CTR del 5 %, conversión CVR del 10 % y alcance efectivo del 20 % de cada segmento), la campaña
-    segmentada proyecta <strong>1,005 conversiones mensuales</strong>.
+    Para orientar el presupuesto de mercadeo directo se segmentaron los usuarios en 5 clústeres
+    mediante K-Means y se identificó el destino más recomendado en cada grupo: los clústeres 0 y 1
+    se inclinan por Taj Mahal, mientras que los clústeres 2, 3 y 4 prefieren Leh Ladakh. Bajo
+    supuestos ilustrativos de campaña (alcance del 20 % de los elegibles, tasa de clic CTR del 5 %
+    y conversión CVR del 10 %), impactar a 201 de los 993 usuarios elegibles proyecta
+    <strong>1,005 conversiones mensuales</strong>.
   </p>
   <p>
-    <strong>Decisión operativa.</strong> Si la empresa dispone de presupuesto para pautar un único
-    destino emblema durante el lanzamiento, la opción óptima es dirigir <strong>Leh Ladakh</strong>
-    a los clústeres 2, 3 y 4 (611 clientes elegibles, 0,625 conversiones esperadas), superando en
-    64 % el retorno esperado de pautar Taj Mahal en los clústeres 0 y 1 (378 clientes elegibles,
-    0,380 conversiones). El cálculo detallado por segmento se encuentra en
-    <code>resultados/simulacion_campana_negocio.csv</code>.
+    <strong>Decisión operativa.</strong> Si se focaliza la pauta en un único destino emblema,
+    dirigir <strong>Leh Ladakh</strong> a los clústeres 2, 3 y 4 (<strong>615 usuarios
+    elegibles</strong>, 125 impactados, 0,625 conversiones esperadas) supera en 64 % el retorno
+    estimado de pautar <strong>Taj Mahal</strong> en los clústeres 0 y 1 (378 elegibles, 76
+    impactados, 0,380 conversiones). Dado que las tasas CTR y CVR son supuestos no medidos en este
+    conjunto sintético, estas cifras deben tomarse como dimensionamiento inicial antes de ejecutar
+    un piloto controlado (<code>resultados/simulacion_campana_negocio.csv</code>).
   </p>
 
   <h3 id="m3-discusion">5.9 Discusión y limitaciones</h3>
   <p>
-    Desde el punto de vista práctico, la arquitectura Two-Tower BPR aporta dos ventajas concretas
-    sobre los métodos clásicos: supera consistentemente a la recomendación por popularidad y
-    habilita la personalización en arranque en frío mediante atributos del viajero, algo que SVD
-    no puede resolver sin reentrenar. En términos de cómputo, entrenar la red requiere 3,1 segundos
-    frente a 38 milisegundos de SVD, un costo marginal completamente viable para actualizaciones
-    diarias o semanales.
+    Desde el punto de vista arquitectónico, el modelo Two-Tower BPR aporta dos ventajas prácticas:
+    permite recomendar de forma personalizada a usuarios nuevos sin historial mediante sus
+    atributos de perfil (superando la limitación estructural de SVD) y multiplica la cobertura del
+    catálogo frente a la recomendación por popularidad, con un tiempo de entrenamiento de 3,1 s
+    por corrida totalmente viable para actualizaciones periódicas.
   </p>
   <p>
-    No obstante, tres limitaciones acotan la lectura de los resultados: (1) el carácter sintético
-    del conjunto de datos, construido a partir de 5 conceptos replicados 200 veces con
-    calificaciones casi uniformes, impone un techo bajo al ordenamiento de cualquier algoritmo; (2)
-    la extrema dispersión de interacciones (67 % de los usuarios tiene a lo sumo dos registros)
-    impide que la red supere de forma estadísticamente concluyente a SVD a lo largo de 30 semillas;
-    y (3) la fuerte concentración en pocos destinos (Gini de 0,9583) exige reglas de negocio de
-    diversificación antes del despliegue.
+    Sin embargo, la evaluación rigurosa acota el alcance de los hallazgos: (1) el dataset es
+    sintético (5 destinos repetidos, 3 combinaciones de preferencias y calificaciones uniformes sin
+    señal en las hipótesis H1–H5); (2) al evaluar 30 semillas independientes, la ventaja media de
+    Two-Tower BPR sobre SVD (0,0056 frente a 0,0054) no es estadísticamente significativa
+    (Wilcoxon \(p = 0{,}45\)); (3) la búsqueda de hiperparámetros eligió C3 (\(\text{lr}=0{,}003\)),
+    mientras que las corridas finales usaron la configuración por defecto C4 (\(\text{lr}=0{,}001\));
+    y (4) la alta concentración de recomendaciones (Gini de 0,9583) exige reglas de
+    diversificación antes de operar en producción.
   </p>
   <p>
     Al contrastar con el Módulo 1 —donde las redes neuronales aprovechan series históricas densas y
-    calendarios futuros para superar con holgura a los modelos estadísticos—, el Módulo 3 demuestra
-    que la complejidad de una red profunda solo se capitaliza plenamente cuando existe suficiente
-    densidad de señal por usuario. En consecuencia, este desarrollo debe adoptarse como una prueba
-    de concepto arquitectónica lista para producción, cuya calibración comercial definitiva deberá
-    ejecutarse mediante pruebas A/B sobre registros reales de reservas.
+    variables exactas de calendario para superar con holgura a los modelos estadísticos—, el
+    Módulo 3 muestra que una arquitectura profunda no puede extraer patrones donde los datos
+    carecen de señal. En consecuencia, este módulo queda listo como prueba de concepto funcional,
+    cuya calibración comercial definitiva deberá realizarse mediante pruebas A/B sobre registros
+    reales de reservas.
   </p>
 </section>
-
       <section class="section" id="etica">
   <p class="section-kicker">6. Consideraciones éticas</p>
   <h2>Consideraciones éticas</h2>
