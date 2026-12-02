@@ -1495,6 +1495,120 @@
     </ol>
   </article>
 
+  
+<article class="info-card" style="margin: 21px 0;">
+  <h3 id="hallazgo-3">Hallazgo 3. Error al identificar los destinos más populares en la evaluación de cold-start</h3>
+  <p><span class="pill mixed">Módulo 3</span> <span class="pill low">Código</span></p>
+  <ol>
+    <li>
+      <strong>Prompt:</strong>
+      <em>«Revisa el código de evaluación del proyecto e identifica posibles errores en la implementación de los escenarios de cold-start y en el cálculo de las métricas».</em>
+    </li>
+    <li>
+      <strong>Respuesta de la IA:</strong> Claude señaló que en la función
+      <code>simular_cold_start_popularidad</code>, del archivo
+      <code>evaluacion.py</code>, se estaban utilizando directamente los
+      primeros elementos de <code>ranking_pop</code> como identificadores
+      de destinos, aunque esa variable contenía conteos de popularidad.
+      Por tanto, el código no seleccionaba necesariamente los destinos
+      más populares.
+    </li>
+    <li>
+      <strong>Sospecha:</strong> si <code>ranking_pop</code> almacena la
+      cantidad de interacciones de cada destino, tomar
+      <code>ranking_pop[:k]</code> no equivale a seleccionar los
+      identificadores de los destinos con mayor popularidad. Se estarían
+      confundiendo las posiciones del vector con los valores de los
+      conteos.
+    </li>
+    <li>
+      <strong>Evidencia:</strong> la implementación señalada utiliza
+      <code>ranking_pop[:k]</code> para construir las recomendaciones.
+      Sin embargo, cuando la variable contiene conteos por destino,
+      primero se deben ordenar sus posiciones de mayor a menor frecuencia.
+      La selección correcta se obtiene mediante
+      <code>np.argsort(-ranking_pop)[:k]</code>.
+    </li>
+    <li>
+      <strong>Corrección:</strong> se debe reemplazar la selección directa
+      por:
+      <pre><code>top_items = np.argsort(-ranking_pop)[:k]</code></pre>
+      De esta manera, se obtienen los índices de los destinos con mayores
+      conteos de interacciones. Después de aplicar el cambio, es necesario
+      volver a ejecutar la evaluación para comprobar sus efectos sobre
+      las métricas.
+    </li>
+    <li>
+      <strong>Lección:</strong> es importante distinguir entre los valores
+      de una variable y las posiciones que ocupan dentro de un vector.
+      Un error de este tipo puede hacer que un método de recomendación
+      parezca funcionar, aunque realmente esté seleccionando destinos
+      incorrectos.
+    </li>
+  </ol>
+</article>
+
+<article class="info-card" style="margin: 21px 0;">
+  <h3 id="hallazgo-4">Hallazgo 4. Afirmación incorrecta sobre incompatibilidades entre módulos de la red neuronal</h3>
+  <p><span class="pill mixed">Módulo 3</span> <span class="pill low">Código</span></p>
+  <ol>
+    <li>
+      <strong>Prompt:</strong>
+      <em>«Revisa los scripts del proyecto y verifica si existen incompatibilidades entre red_neuronal.py, main.py y comparar.py que puedan impedir la ejecución del modelo».</em>
+    </li>
+    <li>
+      <strong>Respuesta de la IA:</strong> Claude afirmó que existían
+      incompatibilidades entre los módulos: que la clase
+      <code>BPRDataset</code> no aceptaba el argumento
+      <code>item_probs</code>, que <code>TwoTowerBPR</code> no recibía
+      <code>emb_dim</code> y que la función <code>evaluar_nn</code> no
+      estaba definida en <code>red_neuronal.py</code>.
+    </li>
+    <li>
+      <strong>Sospecha:</strong> estas afirmaciones podían comprobarse
+      directamente en el código fuente de <code>red_neuronal.py</code>.
+      Al revisar las definiciones, se encontró que los tres elementos
+      mencionados sí estaban implementados, por lo que el diagnóstico
+      de Claude no coincidía con el archivo proporcionado.
+    </li>
+    <li>
+      <strong>Evidencia:</strong> en la versión revisada de
+      <code>red_neuronal.py</code> se encuentran las siguientes
+      definiciones:
+      <pre><code>class BPRDataset(Dataset):
+    def __init__(..., num_neg=NUM_NEGATIVOS, item_probs=None):
+        ...
+
+class TwoTowerBPR(nn.Module):
+    def __init__(..., emb_dim=EMB_DIM):
+        ...
+
+def evaluar_nn(...):
+    ...</code></pre>
+      Estas definiciones contradicen las tres incompatibilidades
+      señaladas por Claude: el argumento <code>item_probs</code> está
+      contemplado, el parámetro <code>emb_dim</code> está definido y
+      la función <code>evaluar_nn</code> existe.
+    </li>
+    <li>
+      <strong>Corrección:</strong> se descartan esas tres afirmaciones
+      como errores comprobados para la versión del archivo revisada.
+      Para determinar si existe algún problema real de integración,
+      todavía es necesario contrastar las llamadas realizadas desde
+      <code>main.py</code> y <code>comparar.py</code> con las firmas
+      completas de las funciones y ejecutar el flujo del proyecto.
+    </li>
+    <li>
+      <strong>Lección:</strong> una revisión de código asistida por IA
+      puede producir diagnósticos que parecen técnicos y convincentes,
+      pero que no corresponden con las definiciones reales. Antes de
+      aceptar una incompatibilidad, se deben contrastar las afirmaciones
+      con el código fuente y comprobar las llamadas entre módulos.
+    </li>
+  </ol>
+</article>
+
+
   <p>
     [Pendiente: hallazgos de los Módulos 2 y 3, con la misma estructura.
     Entre todos deben cubrir al menos tres categorías; hoy van dos (datos
@@ -1531,7 +1645,12 @@
     <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research, 15</em>(56), 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html</li>
     <li>Superintendencia de Transporte. (s.f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6</li>
   </ul>
-  <p>[Pendiente: URL oficial de la Ley 51 de 1983, la Ley 2101 de 2021 y el Decreto 1373 de 2007; referencias de los Módulos 2 y 3, de las fuentes de los documentos COVID-19 del Ministerio de Salud y de los calendarios académicos.]</p>
+    <li>Congreso de la República de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954</li>
+    <li>Congreso de la República de Colombia. (2012). <em>Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=49981</li>
+    <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>. https://funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</li>
+    <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>. https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=23889</li>
+    <li>Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. En <em>Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence</em> (pp. 452–461). AUAI Press. https://proceedings.mlr.press/r7/rendle09a.html</li>
+  <p>[Pendiente: referencias de los Módulo 2 , de las fuentes de los documentos COVID-19 del Ministerio de Salud y de los calendarios académicos.]</p>
 </section>
     </div>
   </main>
