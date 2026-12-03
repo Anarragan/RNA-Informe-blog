@@ -125,35 +125,47 @@
     Superintendencia de Transporte de 2021 a 2023. Un perceptrón multicapa
     global, que recibe la historia reciente y el calendario de festivos y
     temporadas, redujo el error absoluto medio 21 % frente a un SARIMA y
-    26 % frente al pronóstico ingenuo, con resultados estables en 30
-    semillas. La mejora es de 16 % en días normales y llega a 31 % en la
-    temporada de fin de año. Planear la flota con el percentil 90
-    recalibrado deja menos del 1 % de los pasajeros sin atender, exige 59 %
-    más vehículos que el pronóstico puntual y 2,5 conductores por vehículo,
-    y la temporada de fin de año requiere 68 % más vehículos que una semana
-    normal, que conviene cubrir con convenios y arriendo en lugar de flota
-    propia.
+    26 % frente al pronóstico ingenuo, con una ventaja mayor en temporadas.
+    Planear con el percentil 90 recalibrado deja menos del 1 % de los
+    pasajeros sin atender, y la temporada de fin de año exige 68 % más
+    vehículos que una semana normal, que conviene cubrir con convenios y
+    arriendo en lugar de flota propia.
+  </p>
+
+  <p>
+    En la detección de conducción distractiva se clasificaron cinco conductas
+    del conductor a partir de 7.276 imágenes, separando entrenamiento y prueba
+    por grupos de imágenes casi idénticas para evitar fuga de información. Una
+    ResNet18 con ajuste fino alcanzó un F1 macro de 0,89 en prueba, estable en
+    30 semillas, frente a 0,56 de la referencia lineal y 0,58 de una red
+    convolucional entrenada desde cero. Convertida en una alerta en cabina con
+    un umbral orientado a no dejar pasar distracciones, produce 40 falsas
+    alarmas y 67 distracciones no detectadas por cada 1.000 imágenes; como se
+    entrenó con conductores de Bangladés, debe validarse con imágenes de la
+    flota propia antes de usarse.
   </p>
 
   <p>
     En la recomendación de destinos se compararon la popularidad, una
     factorización SVD y una red de dos torres entrenada con pérdida BPR, sobre
-    un conjunto sintético de 999 usuarios y 1.000 destinos en India con una
-    densidad de 0,2 %. En 30 semillas, la red obtuvo un NDCG@10 medio de
-    0,0056, frente a 0,0054 del SVD y 0,0044 de la popularidad, y elevó la
-    cobertura del catálogo de 1,5 % a 11,1 %; la ventaja sobre el SVD cae
-    dentro de la variabilidad entre semillas y no es concluyente. Para
-    clientes nuevos, combinar las preferencias declaradas con la popularidad
-    multiplica por 9 la cobertura. Las recomendaciones de la red se concentran
-    en pocos destinos (Gini de 0,958), por lo que antes de llevarlas a
-    producción conviene añadir un paso de diversificación.
+    un conjunto sintético de 999 usuarios y 1.000 destinos en India. La red
+    obtuvo el mejor NDCG@10 medio y elevó la cobertura del catálogo de 1,5 % a
+    11,1 %, aunque su ventaja sobre el SVD no es concluyente y sus
+    recomendaciones se concentran en pocos destinos, por lo que requiere un
+    paso de diversificación antes de llevarse a producción.
   </p>
 
-    <ol>
-        <li><strong>Imágenes:</strong> <span class="pendiente">[resultado clave del módulo]</span>.</li>
-        <li><strong>Integración:</strong> <span class="pendiente">[resultado clave del sistema integrado]</span>.</li>
-        <li><strong>Evaluación:</strong> <span class="pendiente">[resultado global más importante]</span>.</li>
-    </ol>
+  <p>
+    Los tres componentes se reúnen en una aplicación web que acompaña tres
+    decisiones de la empresa: cuántos vehículos y conductores programar,
+    cuándo alertar a un conductor y qué destinos ofrecer a cada cliente. Todos
+    se evaluaron con el mismo protocolo: particiones sin fuga de información,
+    comparación contra modelos de referencia y 30 semillas para separar las
+    mejoras reales de la variación aleatoria. El resultado global es que las
+    redes neuronales aportan una mejora clara cuando los datos tienen señal,
+    como en la demanda y en las imágenes, pero no la crean cuando los datos
+    carecen de ella, como en el conjunto sintético de recomendación.
+  </p>
     </section>
 
       <section class="section" id="introduccion">
@@ -165,12 +177,12 @@
     la predicción, el análisis de imágenes y la toma de decisiones. Sin embargo,
     cada tipo de información plantea retos distintos y requiere métodos
     apropiados para convertir los datos en resultados útiles. Este trabajo
-    aborda esos retos mediante tres módulos que se complementan dentro de una
-    propuesta de inteligencia artificial para el transporte.
+    aborda varios de esos retos, que se complementan dentro de una propuesta
+    de inteligencia artificial para el transporte.
   </p>
 
   <p>
-    El primer módulo responde cuántas personas viajarán en cada ruta durante
+    En la planeación de la operación, se busca estimar cuántas personas viajarán en cada ruta durante
     los próximos 30 días y, con esa respuesta, cuántos vehículos y
     conductores necesita la empresa. Un pronóstico que se queda corto deja
     pasajeros en la terminal y uno que se pasa deja vehículos y conductores
@@ -182,15 +194,19 @@
     alta.
   </p>
 
-  <ul>
-    <li>
-      <strong>Imágenes:</strong> extraer información visual útil para apoyar
-      tareas relacionadas con la seguridad en el transporte.
-    </li>
-  </ul>
+  <p>
+    En la seguridad vial, se busca detectar, a partir de imágenes de una cámara orientada al
+    conductor, si este conduce de forma segura o está distraído, por ejemplo
+    hablando o escribiendo en el teléfono, para emitir una alerta en cabina.
+    Una alerta que no se dispara deja pasar un riesgo real y una que se
+    dispara sin motivo termina siendo ignorada. Se comparan una red
+    convolucional entrenada desde cero y una red preentrenada con ajuste fino,
+    se revisa con mapas de calor en qué se fija el modelo y se analiza cómo
+    elegir el umbral de la alerta.
+  </p>
 
   <p>
-    El tercer módulo sugiere a cada cliente los destinos que probablemente le
+    En el frente comercial, se busca sugerir a cada cliente los destinos que probablemente le
     interesen, para la nueva línea de turismo internacional de la empresa en
     India. La recomendación se muestra en la app y en el correo de bienvenida,
     y se apoya en el historial del cliente, sus preferencias declaradas y las
@@ -202,10 +218,12 @@
   </p>
 
   <p>
-    El documento se organiza de la siguiente manera: primero se presentan los
-    datos y métodos de cada módulo; luego, su implementación y evaluación;
-    finalmente, se integran y discuten los resultados, junto con las
-    conclusiones y posibles mejoras.
+    El documento presenta primero los fundamentos matemáticos comunes a estos
+    problemas. Luego desarrolla cada uno: datos y análisis descriptivo,
+    modelos, resultados, respuesta a las preguntas de negocio y limitaciones.
+    Cierra con las consideraciones éticas, el uso que se hizo de la
+    inteligencia artificial generativa, los errores de la IA detectados durante
+    el trabajo y las conclusiones generales.
   </p>
 </section>
 
@@ -240,10 +258,6 @@
       <tr><td>Normalización L2</td><td>\(\hat{\mathbf{v}}=\dfrac{\mathbf{v}}{\lVert\mathbf{v}\rVert_2}\)</td><td>\(\dfrac{1}{\lVert\mathbf{v}\rVert_2}\left(I-\hat{\mathbf{v}}\hat{\mathbf{v}}^{\top}\right)\)</td><td>Salida de las torres en el Módulo 3 (similitud coseno)</td></tr>
     </tbody>
   </table></div>
-  <p>
-    <span class="pendiente">[Pendiente: el Módulo 2 debe agregar a esta tabla las funciones
-    de activación que use y que no estén aquí, por ejemplo softmax.]</span>
-  </p>
 
   <h3 id="backpropagation">2.3 Backpropagation</h3>
   <p>Dada una pérdida \(\mathcal{L}\), el gradiente se propaga desde la salida hacia atrás con la regla de la cadena (Rumelhart et al., 1986):</p>
@@ -307,7 +321,6 @@
     (\(p_{\text{cold}} = 0{,}30\)), que apaga aleatoriamente el embedding de identidad durante el
     entrenamiento para que la torre de usuario aprenda a recomendar usando solo atributos
     demográficos y preferencias.
-    <span class="pendiente">[Pendiente: el Módulo 2 debe agregar aquí su optimizador o regularización adicional.]</span>
   </p>
   
 </section>
@@ -1582,7 +1595,7 @@
   <p class="section-kicker">6. Consideraciones éticas</p>
   <h2>Consideraciones éticas</h2>
 
-  <h3 id="etica-m1">6.1 Módulo 1: Pronóstico de demanda</h3>
+  <h3 id="etica-m1">6.1 Pronóstico de demanda</h3>
   <ul>
     <li><strong>Manejo de datos:</strong> se usan datos abiertos publicados por la Superintendencia de Transporte en datos.gov.co, sin cruzarlos con otras fuentes personales. La base procesada se guarda en el repositorio y se documenta cómo se obtuvo.</li>
     <li><strong>Privacidad de usuarios y conductores:</strong> los registros son conteos agregados por terminal, ruta y día; no contienen nombres, documentos ni placas, así que no identifican pasajeros ni conductores. Los conductores aparecen solo como un número de personal requerido.</li>
@@ -1590,10 +1603,7 @@
     <li><strong>Riesgos de implementación:</strong> un pronóstico que se queda corto deja pasajeros sin servicio, con más impacto en las rutas pequeñas, y puede sobrecargar a los conductores si se compensa con horas extra. Usar la plantilla calculada para recortar personal sin revisión humana afectaría el empleo; el modelo debe apoyar la decisión del jefe de planeación, no reemplazarla, y cumplir siempre la jornada máxima y el segundo conductor en recorridos largos.</li>
   </ul>
 
-  <h3 id="etica-m2">6.2 Módulo 2</h3>
-  <p><span class="pendiente">[Riesgos propios del Módulo 2.]</span></p>
-
-  <h3 id="etica-m3">6.3 Módulo 3: Recomendación de destinos</h3>
+  <h3 id="etica-m3">6.2 Recomendación de destinos</h3>
 <ul>
   <li>
     <strong>Privacidad:</strong> el dataset es sintético, pero un sistema real usaría
@@ -1653,7 +1663,6 @@
         <td>Comparación justa entre redes y referencias</td>
         <td>El MLP y la GRU quedaron con el mismo presupuesto de búsqueda bayesiana (30 intentos, mismos rangos y criterio) en un modelo global. Se justificó que el escalado lineal no altera la comparación con el ingenuo y el SARIMA.</td>
       </tr>
-      <tr><td>2</td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td></tr>
       <tr>
   <td>3</td>
   <td>
@@ -1680,10 +1689,9 @@
     verificar. Cuando se le pedía producir algo, tendía a ampliar el alcance
     o a pasar por alto restricciones del problema, como la regla de los 30
     días; el criterio del equipo fue el que detectó y corrigió esos
-
-    desvíos. <span class="pendiente">[Pendiente: impacto en los Módulos 2 .]</span>
-
-    <p>
+    desvíos.
+  </p>
+  <p>
   <strong>Impacto.</strong> En el Módulo 3 el uso de IA fue útil sobre todo para
   revisar código y detectar bugs sutiles. El caso más claro fue la alineación de
   columnas entre <code>user_features</code> e <code>item_features</code>: sin ese
@@ -1696,7 +1704,6 @@
   la IA acelera escribir y revisar, pero no reemplaza la verificación contra el
   enunciado.
 </p>
-  </p>
 </section>
 
       <section class="section" id="alucinacion">
@@ -1715,7 +1722,6 @@
       <tr><td>2</td><td>1</td><td>Código</td><td>Fuga de información por ventanas que miran al futuro</td></tr>
       <tr><td>3</td><td>3</td><td>Código</td><td>Selección de los destinos más populares con conteos en lugar de índices en el cold-start</td></tr>
       <tr><td>4</td><td>3</td><td>Código</td><td>Incompatibilidades inexistentes entre <code>red_neuronal.py</code>, <code>main.py</code> y <code>comparar.py</code></td></tr>
-      <tr><td>5</td><td>2</td><td><span class="pendiente">[Pendiente]</span></td><td><span class="pendiente">[Pendiente]</span></td></tr>
     </tbody>
   </table></div>
 
@@ -1915,18 +1921,42 @@ def evaluar_nn(...):
   </ol>
 </article>
 
-
-  <p>
-    <span class="pendiente">[Pendiente: hallazgo del Módulo 2, con la misma estructura.
-    Entre todos deben cubrir al menos tres categorías; hoy van dos (datos
-    del mundo real y código).]</span>
-  </p>
 </section>
 
       <section class="section" id="conclusiones">
   <p class="section-kicker">9. Conclusiones</p>
   <h2>Conclusiones generales</h2>
-  <p><span class="pendiente">[Conclusiones del sistema integrado.]</span></p>
+  <p>
+    El trabajo muestra que las redes neuronales aportan valor al transporte
+    cuando los datos contienen la información que el problema necesita. En la
+    demanda de pasajeros, una red global que conoce el calendario futuro
+    redujo el error 21 % frente al SARIMA, sobre todo en temporadas, y
+    permitió dimensionar flota y conductores con menos del 1 % de pasajeros
+    sin atender. En las imágenes de conductores, una red preentrenada con
+    ajuste fino alcanzó un F1 macro de 0,89 y miró la cabina y no el fondo,
+    aunque todavía confunde hablar por teléfono con otras actividades. En la
+    recomendación de destinos, en cambio, la red de dos torres no superó de
+    forma concluyente a la factorización SVD: con datos sintéticos casi sin
+    señal, ninguna arquitectura encuentra patrones que no existen.
+  </p>
+  <p>
+    En los tres problemas, la forma de evaluar fue tan determinante como el
+    modelo. Las fugas de información aparecieron en lugares distintos (rutas
+    elegidas con datos de prueba, imágenes casi idénticas repartidas entre
+    particiones) y corregirlas cambió lo que se podía afirmar. Comparar con
+    referencias simples y repetir con 30 semillas separó las mejoras reales de
+    las aparentes, como la ventaja no significativa sobre el SVD o la
+    inestabilidad de la red convolucional entrenada desde cero.
+  </p>
+  <p>
+    Ningún resultado está listo para operar sin supervisión: la demanda
+    observada está limitada por la oferta, el clasificador se entrenó con
+    conductores de otro país y las recomendaciones se concentran en pocos
+    destinos. Por eso los modelos deben apoyar la decisión de la empresa, no
+    reemplazarla, y validarse con datos propios antes de llegar a producción.
+    Del mismo modo, la IA generativa aceleró el trabajo, pero sus errores
+    solo se detectaron al contrastarla con el enunciado y la evidencia.
+  </p>
 </section>
 
       <section class="section" id="referencias">
