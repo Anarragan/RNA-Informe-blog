@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="../blog-2/assets/css/print.css">
   <style>
     .pendiente { color: #d32f2f; font-weight: 700; font-size: 1.12em; }
+    /* Los botones de la barra del encabezado se alinean arriba (anula el margin-top
+       que components.css da a dos <details> seguidos). */
+    .hero-actions details + details { margin-top: 0; }
   </style>
 </head>
 <body>
