@@ -84,7 +84,7 @@
   <aside class="sidebar" aria-label="Navegación del informe">
     <p class="sidebar-title">En este informe <span aria-hidden="true">⌄</span></p>
     <ol class="toc" id="toc-desktop">
-      <li><a href="#resumen">Resumen ejecutivo</a></li><li><a href="#introduccion">Introducción</a></li><li><a href="#datos">Datos y preprocesamiento</a></li><li><a href="#eda">Análisis descriptivo e hipótesis</a></li><li><a href="#fundamentos">Fundamentos matemáticos</a></li><li><a href="#metodologia">Metodología experimental</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#discusion">Discusión y conclusiones</a></li><li><a href="#ia">Uso de IA</a></li><li><a href="#referencias">Referencias</a></li>
+      <li><a href="#resumen">Resumen ejecutivo</a></li><li><a href="#introduccion">Introducción</a></li><li><a href="#datos">Datos y preprocesamiento</a></li><li><a href="#eda">Análisis descriptivo e hipótesis</a></li><li><a href="#fundamentos">Fundamentos matemáticos</a></li><li><a href="#metodologia">Metodología experimental</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#discusion">Discusión y conclusiones</a></li><li><a href="#ia">Uso de IA</a></li><li><a href="#caceria">Cacería de la alucinación</a></li><li><a href="#referencias">Referencias</a></li>
     </ol>
    </aside>
 
@@ -92,7 +92,7 @@
     <details class="mobile-toc">
       <summary>Contenido del informe</summary>
       <ol class="toc" id="toc-mobile">
-        <li><a href="#resumen">Resumen ejecutivo</a></li><li><a href="#introduccion">Introducción</a></li><li><a href="#datos">Datos y preprocesamiento</a></li><li><a href="#eda">Análisis descriptivo e hipótesis</a></li><li><a href="#fundamentos">Fundamentos matemáticos</a></li><li><a href="#metodologia">Metodología experimental</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#discusion">Discusión y conclusiones</a></li><li><a href="#ia">Uso de IA</a></li><li><a href="#referencias">Referencias</a></li>
+        <li><a href="#resumen">Resumen ejecutivo</a></li><li><a href="#introduccion">Introducción</a></li><li><a href="#datos">Datos y preprocesamiento</a></li><li><a href="#eda">Análisis descriptivo e hipótesis</a></li><li><a href="#fundamentos">Fundamentos matemáticos</a></li><li><a href="#metodologia">Metodología experimental</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#discusion">Discusión y conclusiones</a></li><li><a href="#ia">Uso de IA</a></li><li><a href="#caceria">Cacería de la alucinación</a></li><li><a href="#referencias">Referencias</a></li>
       </ol>
     </details>
 
@@ -370,6 +370,16 @@
       </div>
       <p>Maximizar la verosimilitud equivale a minimizar la BCE. En PyTorch se usa <code>BCEWithLogitsLoss</code>, que calcula la sigmoide y la pérdida en un solo paso para mayor estabilidad numérica.</p>
 
+      <h4>Pérdida para la LGD (regresión)</h4>
+      <p>La LGD es una variable continua acotada en \([0,1]\), por lo que la salida de la red usa una <strong>sigmoide</strong> que mantiene la predicción \(\hat y_i\) dentro de ese rango. Para la pérdida se aplica de nuevo máxima verosimilitud: cada valor observado se modela como una distribución centrada en \(\hat y_i\), y según la distribución supuesta se obtiene una pérdida distinta.</p>
+      <div class="formula-box"><div class="formula-label">MSE desde una verosimilitud Gaussiana</div>
+        <div class="math">\[y_i\sim\mathcal{N}(\hat y_i,\sigma^2)\;\Rightarrow\;-\ln\mathcal{L}=\frac{1}{2\sigma^2}\sum_{i=1}^{N}(y_i-\hat y_i)^2+\text{cte}\]</div>
+      </div>
+      <div class="formula-box"><div class="formula-label">MAE desde una verosimilitud de Laplace</div>
+        <div class="math">\[y_i\sim\text{Laplace}(\hat y_i,b)\;\Rightarrow\;-\ln\mathcal{L}=\frac{1}{b}\sum_{i=1}^{N}\lvert y_i-\hat y_i\rvert+\text{cte}\]</div>
+      </div>
+      <p>Minimizar la verosimilitud Gaussiana equivale a minimizar el <strong>MSE</strong>, y minimizar la de Laplace equivale a minimizar el <strong>MAE</strong>. Como la LGD se concentra en los extremos (Figura 11), la distribución de Laplace —de colas más pesadas— describe mejor esa forma y es menos sensible a los valores atípicos; por eso se eligió el <strong>MAE</strong> como función de pérdida de la regresión.</p>
+
       <h3>4.3 Aprendizaje y optimización</h3>
       <h4>Retropropagación y regla de la cadena</h4>
       <p>La retropropagación calcula \(\partial J/\partial\theta\) aplicando la regla de la cadena desde la salida hacia la entrada. Con salida sigmoide y BCE, la derivada respecto al logit se simplifica:</p>
@@ -450,6 +460,17 @@
         <article class="info-card"><span class="number">RED NEURONAL</span><h3>MLP [32]</h3><p>Una capa oculta de 32 neuronas, salida sigmoide y 1.281 parámetros. Se probaron 13 configuraciones y la final se entrenó con 30 semillas.</p></article>
       </div>
       <p>Se evalúan el MAE y el RMSE en validación y prueba, y la estabilidad del MLP como la desviación estándar del MAE entre las 30 semillas. El Ridge recibió menos esfuerzo de búsqueda que la red; si aun así la red no lo supera, el argumento a favor del modelo simple se refuerza.</p>
+
+      <h3>5.6 Limitaciones de la LGD</h3>
+      <p>La definición contable de la LGD es útil pero imperfecta; conviene tener presentes sus límites al interpretar los resultados de la Parte 2.</p>
+      <div class="grid-2">
+        <article class="info-card"><h3>EAD aproximada</h3><p>Se usa <code>funded_amnt</code> como exposición. Ignora comisiones, intereses acumulados y amortizaciones parciales previas, de modo que la exposición real al incumplir puede diferir del monto desembolsado.</p></article>
+        <article class="info-card"><h3>Recuperaciones censuradas</h3><p>Las recuperaciones (<code>recoveries</code>, <code>total_rec_prncp</code>) pueden seguir ocurriendo después de la ventana de observación, por lo que la LGD observada tiende a estar sobrestimada.</p></article>
+        <article class="info-card"><h3>Sin valor temporal del dinero</h3><p>La fórmula no descuenta los flujos recuperados a valor presente; una recuperación tardía vale menos que una inmediata, y la LGD contable no lo refleja.</p></article>
+        <article class="info-card"><h3>Recorte a [0, 1]</h3><p>Casos con recuperaciones mayores a la exposición (o negativas) se acotan a [0, 1], lo que crea acumulaciones artificiales en los extremos de la distribución.</p></article>
+        <article class="info-card"><h3>Sesgo de selección</h3><p>La LGD solo se observa en los 8.560 créditos que incumplieron, que no son una muestra aleatoria de toda la cartera.</p></article>
+        <article class="info-card"><h3>Muestra pequeña</h3><p>Frente a la tarea de PD, la de LGD dispone de muchos menos registros, lo que reduce la posibilidad de que una red aporte sobre un modelo lineal.</p></article>
+      </div>
     </section>
 
     <section class="section" id="resultados">
@@ -477,7 +498,7 @@
       <h2>Justificación de la interpretabilidad.</h2>
 
       <p>¿Por que para medir una variable simplemente no cogemos el logit(x) = z(x), y derivamos esa función parcialmente con respecto a esa variable j? Por que al final esa derivada parcial será igual al peso b final x la cantidad de variable. Pero, ese peso, no depende de como haya actuado esa variable únicamente, sino que depende de aportaciones de otras variables, pues, ya que la función de activación limita las variables negativas, entonces a veces se encienden o se apagan algunas neuronas, dejando "huecos" en el impacto final real de cada variable. Entonces ¿Es este realmente el método correcto para calcular que tanto pesó una variable en la prediccion final? </p>
-      <p> Por el Teorema Fundamental del Cálculo para integrales de línea, si uno suma los gradientes de las 34 variables de un cliente, las derivadas parciales reconstruyen exactamente el cambio total del logit desde el perfil promedio hasta el cliente real. Entonces, si este es el método correcto para verificar el peso real de una variable a través del modelo.</p>
+      <p> Por el Teorema Fundamental del Cálculo para integrales de línea, si uno suma los gradientes de las 38 variables de un cliente, las derivadas parciales reconstruyen exactamente el cambio total del logit desde el perfil promedio hasta el cliente real. Entonces, si este es el método correcto para verificar el peso real de una variable a través del modelo.</p>
       <p>La Figura 10 y la Tabla 7 ordenan las variables por el promedio del valor absoluto de los puntos atribuidos en la prueba. La columna de dirección es la correlación entre el valor de la característica y los puntos que recibe: una correlación negativa indica que valores más altos suelen reducir el puntaje.</p>
       <div class="chart-card"><div class="chart-head"><div><h3>Figura 10. Impacto medio absoluto en puntos</h3><p>Diez variables con mayor magnitud media de atribución en la prueba.</p></div><span class="chart-tag">Puntos · prueba</span></div>
         <div class="feature-list" role="img" aria-label="Impacto medio absoluto: uso rotativo 9,7504; plazo 60 meses 8,8711; consultas recientes 5,6913; ingreso anual 4,1920; ratio préstamo-ingreso 3,7788; indicador mora previa 2,7738; ratio cuentas activas 2,4708; antigüedad laboral 2,4663; propósito tarjeta de crédito 2,4280; ingreso libre 2,1687.">
@@ -564,10 +585,81 @@
         <tr><td>4</td><td>Desarrollo de un perceptron multicapas.</td><td>Gemini</td><td> Se generó la red, aunque con ciertos errores. </td><td>Se reviso de donde provenian los datos y de que documento, se reviso la fase de forward propagation, se verificó que la arquitectura de la red fuera la deseada, y la ejecuion de la funcion de activacion, se revisó la generacion del logit y que las predicciones generales tuvieran sentido con respecto a nuestros datos. </td></tr>
         <tr><td>5</td><td>Generacion del scorecard y explicacion profunda. </td><td>Claude</td><td> Se generó el scorecard, y se dio la explicación. </td><td>Se verificó nuevamente toda la estructura, se verificó que se aplicara el metodo de gradientes integrados. Se evaluaron los resultados, y los datos con los que se generó el scorecard, esto para generar resultados 100% alineados con los resultados reales del modelo.</td></tr>
       </tbody></table></div>
+
+      <h3>8.2 Prompts literales</h3>
+      <p>Transcripción de los principales prompts usados, agrupados por tarea. Los números entre paréntesis remiten a las filas de la Tabla 9.</p>
+
+      <h4>Perceptrón multicapa y limpieza/preparación de datos (filas 1 y 4)</h4>
+      <div class="callout neutral">
+        <p><em>«Bueno, tengo que construir como tarea un perceptrón multicapas… Y este ha sido mi progreso… Quiero que me enseñes paso a paso y lo construyas conmigo…»</em></p>
+        <p><em>«Bueno, estoy haciendo mi segundo trabajo, consiste en hacer un perceptrón multicapas para el análisis de datos de riesgo de impago bancario, entonces, nos dan un dataset de Kaggle y yo quiero saber cómo puedo limpiar los datos… dame varios comandos útiles, además del código para limpiar los datos.»</em></p>
+      </div>
+
+      <h4>Scorecard y revisión del modelo/implementación (filas 2 y 5)</h4>
+      <div class="callout neutral">
+        <p><em>«Quiero que me ayudes entendiendo un repositorio, y más específicamente la parte 1. Además, ¿cómo debo de seguir si quiero hacer una scorecard?»</em> → <em>«Ejecútalo sobre la regresión logística.»</em></p>
+        <p><em>«No, pero me refiero a la scorecard que ya está hecha de redes neuronales en el repo, ¿puedes revisar por favor? Y ejecutarla a ver qué te parece»</em> → <em>«Ahora sí, revisa por favor»</em> → <em>«¿Crees que estas son buenas conclusiones para satisfacer el punto 7 de mi tarea?»</em></p>
+        <p><em>«¿Crees que este proyecto cuenta con estas características? Además, genera una scorecard nueva, en un archivo .py en la que el modelo de red neuronal que se encuentra en los archivos sea la base. Sé honesto conmigo, ¿sí puedes hacer la scorecard con datos creíbles?»</em></p>
+      </div>
+
+      <h4>Formulación matemática de los Gradientes Integrados (fila 2)</h4>
+      <div class="callout neutral">
+        <p><em>«Dame el código en HTML para class math de las siguientes ecuaciones: logit(x) = … = −ln(odds buenos). IGj(x) = xj · integral(…). Propiedad mágica de completitud.»</em></p>
+      </div>
+      <p class="small muted">Para la fila 3 (cambio de estilo de la aplicación con ChatGPT) no se conservó un prompt literal en las fuentes disponibles del equipo.</p>
+
+      <h3>8.3 Impacto de la IA en el trabajo</h3>
+      <p>El impacto fue doble: estas interacciones aceleraron la construcción técnica e impulsaron una auditoría rigurosa que evitó errores graves de modelado y de reporte, aunque también introdujeron trampas iniciales que el equipo tuvo que detectar y corregir.</p>
+      <ul>
+        <li><strong>Impulso a la arquitectura y al pipeline de trabajo.</strong> Pedir construir paso a paso, solicitar comandos y código de limpieza, y pedir una scorecard basada en la red neuronal permitió armar rápidamente los componentes del flujo: preparación de datos, red neuronal, métricas y generación de la scorecard.</li>
+        <li><strong>Detección de fuga de datos (<em>data leakage</em>) y sesgos de validación.</strong> Las propuestas iniciales incluían usar columnas sin filtrar su temporalidad y particiones aleatorias, que derivaban en métricas artificialmente altas. Cuestionar y contrastar esos resultados con el negocio de originación crediticia llevó a depurar variables posteriores al desembolso y aplicar una partición temporal estricta, bajando el AUC a un nivel realista y defendible.</li>
+        <li><strong>Refinamiento matemático de la scorecard y los Gradientes Integrados.</strong> Exigir honestidad técnica, revisar el código y formalizar las ecuaciones de logit, odds y Gradientes Integrados ayudó a pasar de aproximaciones o supuestos simplificados (asumir referencia cero, versiones desactualizadas del repositorio) hacia una formulación coherente con el modelo y la estructura de puntos.</li>
+        <li><strong>Revisión crítica y madurez analítica del informe.</strong> Cuestionar si las conclusiones servían para la tarea y contrastar el desempeño de la red frente a enfoques lineales enfocó el análisis en lo que realmente aporta el modelo (calibración y explicación de contribuciones) en lugar de vender mejoras ilusorias.</li>
+      </ul>
       </section>
 
+    <section class="section" id="caceria">
+      <p class="section-kicker">09 · Cacería de la alucinación 🎯</p><h2>Cacería de la alucinación</h2>
+      <p class="lead-paragraph">Las herramientas de IA producen errores que suenan convincentes. Documentamos cinco hallazgos en los que una IA generó algo incorrecto, impreciso o subóptimo durante el trabajo, con su prompt, cómo lo detectamos, la evidencia y la corrección. Cubren cuatro categorías: datos del mundo real, código, matemáticas y conceptos.</p>
+
+      <h3>Hallazgo 1 — Partición aleatoria en lugar de temporal (código · datos del mundo real)</h3>
+      <p><strong>Prompt.</strong> <em>«…cómo puedo limpiar los datos… dame varios comandos útiles, además del código para limpiar los datos.»</em></p>
+      <p><strong>Respuesta de la IA.</strong> Propuso dividir entrenamiento y prueba con una partición aleatoria (<code>train_test_split</code> sin orden temporal).</p>
+      <p><strong>Cómo sospechamos.</strong> El AUC salía sospechosamente alto para un problema de riesgo de crédito.</p>
+      <p><strong>Evidencia.</strong> Un modelo de originación no puede ver créditos del futuro; una partición aleatoria le filtra información posterior a la decisión. Al reemplazarla por una partición temporal según la fecha de originación, el AUC bajó a ~0,68, un nivel realista.</p>
+      <p><strong>Corrección.</strong> Partición temporal estricta por fecha de originación, igual para todos los modelos.</p>
+
+      <h3>Hallazgo 2 — Variables posteriores al desembolso (datos del mundo real)</h3>
+      <p><strong>Prompt.</strong> <em>«¿Crees que este proyecto cuenta con estas características?…»</em> (revisión del repositorio y de las variables).</p>
+      <p><strong>Respuesta de la IA.</strong> Mantuvo como predictoras columnas que solo se conocen <em>después</em> de originar el crédito (por ejemplo, recuperaciones y estado de pago).</p>
+      <p><strong>Cómo sospechamos.</strong> No eran coherentes con el caso de uso: la decisión se toma al momento de originar, cuando esa información todavía no existe.</p>
+      <p><strong>Evidencia.</strong> Esas variables son consecuencia del incumplimiento, no información disponible al decidir; incluirlas infla el AUC (fuga de información).</p>
+      <p><strong>Corrección.</strong> Depurar las variables posteriores al desembolso y conservar solo las disponibles en la originación.</p>
+
+      <h3>Hallazgo 3 — Gradientes Integrados con referencia cero (matemáticas)</h3>
+      <p><strong>Prompt.</strong> <em>«Dame el código en HTML para class math de las siguientes ecuaciones: logit(x) = … = −ln(odds buenos). IGj(x) = xj · integral(…). Propiedad mágica de completitud.»</em></p>
+      <p><strong>Respuesta de la IA.</strong> Usó una referencia (<em>baseline</em>) igual a cero y una formulación que no cumplía la propiedad de completitud con el modelo real.</p>
+      <p><strong>Cómo sospechamos.</strong> La suma de las atribuciones por variable no reconstruía el cambio del logit.</p>
+      <p><strong>Evidencia.</strong> Por el teorema fundamental del cálculo, \(\sum_j IG_j = z(\mathbf{x})-z(\mathbf{x}_{ref})\); con referencia cero la suma no coincidía con el logit del modelo.</p>
+      <p><strong>Corrección.</strong> Usar el perfil promedio de entrenamiento como referencia y verificar numéricamente que \(\sum_j \text{Puntos}_j = \text{Score}(\mathbf{x})-\text{Score}(\mathbf{x}_{ref})\).</p>
+
+      <h3>Hallazgo 4 — «Más parámetros es mejor modelo» (conceptos)</h3>
+      <p><strong>Prompt.</strong> <em>«…genera una scorecard nueva… en la que el modelo de red neuronal que se encuentra en los archivos sea la base.»</em></p>
+      <p><strong>Respuesta de la IA.</strong> Daba por hecho que la red, al tener más capacidad, superaría a la regresión.</p>
+      <p><strong>Cómo sospechamos.</strong> Lo contrastamos con una comparación justa (mismas particiones, 30 semillas).</p>
+      <p><strong>Evidencia.</strong> El AUC medio de 30 semillas (0,6805) es prácticamente igual al de la logística (0,6809); en la LGD el MLP (MAE 0,1834) no supera al Ridge (0,1831) con 33 veces más parámetros. Coincide con <a class="cite" href="#ref-grinsztajn">Grinsztajn et al., 2022</a>.</p>
+      <p><strong>Corrección.</strong> Reportar las 30 semillas y concluir que la red no se justifica en estos datos tabulares.</p>
+
+      <h3>Hallazgo 5 — Scorecard con datos no alineados al modelo (código)</h3>
+      <p><strong>Prompt.</strong> <em>«…Sé honesto conmigo, ¿sí puedes hacer la scorecard con datos creíbles?»</em></p>
+      <p><strong>Respuesta de la IA.</strong> Una primera versión generaba la scorecard con supuestos o valores no alineados al 100&nbsp;% con el modelo entrenado.</p>
+      <p><strong>Cómo sospechamos.</strong> Pedimos de forma explícita honestidad y verificación de los datos usados.</p>
+      <p><strong>Evidencia.</strong> Los puntos deben derivarse del logit real del modelo (\(\text{Score}=\text{Offset}-\text{Factor}\cdot z\)) y de la atribución por Gradientes Integrados del modelo entrenado, no de valores inventados.</p>
+      <p><strong>Corrección.</strong> Regenerar la scorecard tomando como base el modelo de red guardado y verificar que sus resultados coincidan con las predicciones reales.</p>
+    </section>
+
     <section class="section" id="referencias">
-      <p class="section-kicker">09 · Fuentes</p><h2>Referencias</h2>
+      <p class="section-kicker">10 · Fuentes</p><h2>Referencias</h2>
       <ol class="reference-list">
         <li id="ref-baesens">Baesens, B., Van Gestel, T., Viaene, S., Stepanova, M., Suykens, J., &amp; Vanthienen, J. (2003). Benchmarking state-of-the-art classification algorithms for credit scoring. <em>Journal of the Operational Research Society, 54</em>(6), 627–635. <a href="https://doi.org/10.1057/palgrave.jors.2601545" target="_blank" rel="noopener noreferrer">https://doi.org/10.1057/palgrave.jors.2601545</a></li>
         <li id="ref-grinsztajn">Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <em>Advances in Neural Information Processing Systems, 35</em>. <a href="https://arxiv.org/abs/2207.08815" target="_blank" rel="noopener noreferrer">arXiv:2207.08815</a>.</li>
