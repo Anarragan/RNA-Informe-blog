@@ -705,6 +705,7 @@
       <p><strong>Cómo sospechamos.</strong> El AUC salía sospechosamente alto para un problema de riesgo de crédito.</p>
       <p><strong>Evidencia.</strong> Un modelo de originación no puede ver créditos del futuro; una partición aleatoria le filtra información posterior a la decisión. Al reemplazarla por una partición temporal según la fecha de originación, el AUC bajó a ~0,68, un nivel realista.</p>
       <p><strong>Corrección.</strong> Partición temporal estricta por fecha de originación, igual para todos los modelos.</p>
+      <p><strong>Lección aprendida.</strong> Un buen desempeño no es evidencia por sí sola de que el experimento esté bien diseñado; antes de aceptar la metodología que propone la IA hay que verificar que respete la secuencia temporal real del problema, sobre todo cuando se trata de predecir algo que ocurrirá en el futuro.</p>
 
       <h3>Hallazgo 2 — Variables posteriores al desembolso (datos del mundo real)</h3>
       <p><strong>Prompt.</strong> <em>«¿Crees que este proyecto cuenta con estas características?…»</em> (revisión del repositorio y de las variables).</p>
@@ -712,6 +713,7 @@
       <p><strong>Cómo sospechamos.</strong> No eran coherentes con el caso de uso: la decisión se toma al momento de originar, cuando esa información todavía no existe.</p>
       <p><strong>Evidencia.</strong> Esas variables son consecuencia del incumplimiento, no información disponible al decidir; incluirlas infla el AUC (fuga de información).</p>
       <p><strong>Corrección.</strong> Depurar las variables posteriores al desembolso y conservar solo las disponibles en la originación.</p>
+      <p><strong>Lección aprendida.</strong> La IA no distingue por sí misma entre variables disponibles al momento de decidir y variables que son consecuencia de la decisión; cada columna debe revisarse contra el caso de uso real antes de usarla como predictora, no solo contra su poder predictivo aparente.</p>
 
       <h3>Hallazgo 3 — Gradientes Integrados con referencia cero (matemáticas)</h3>
       <p><strong>Prompt.</strong> <em>«Dame el código en HTML para class math de las siguientes ecuaciones: logit(x) = … = −ln(odds buenos). IGj(x) = xj · integral(…). Propiedad mágica de completitud.»</em></p>
@@ -719,6 +721,7 @@
       <p><strong>Cómo sospechamos.</strong> La suma de las atribuciones por variable no reconstruía el cambio del logit.</p>
       <p><strong>Evidencia.</strong> Por el teorema fundamental del cálculo, \(\sum_j IG_j = z(\mathbf{x})-z(\mathbf{x}_{ref})\); con referencia cero la suma no coincidía con el logit del modelo.</p>
       <p><strong>Corrección.</strong> Usar el perfil promedio de entrenamiento como referencia y verificar numéricamente que \(\sum_j \text{Puntos}_j = \text{Score}(\mathbf{x})-\text{Score}(\mathbf{x}_{ref})\).</p>
+      <p><strong>Lección aprendida.</strong> Una fórmula que la IA presenta con una propiedad matemática nombrada (en este caso, completitud) no garantiza que la implementación la cumpla; toda propiedad teórica invocada debe comprobarse numéricamente sobre el modelo real antes de confiar en la atribución resultante.</p>
 
       <h3>Hallazgo 4 — «Más parámetros es mejor modelo» (conceptos)</h3>
       <p><strong>Prompt.</strong> <em>«…genera una scorecard nueva… en la que el modelo de red neuronal que se encuentra en los archivos sea la base.»</em></p>
@@ -726,6 +729,7 @@
       <p><strong>Cómo sospechamos.</strong> Lo contrastamos con una comparación justa (mismas particiones, 30 semillas).</p>
       <p><strong>Evidencia.</strong> El AUC medio de 30 semillas (0,6805) es prácticamente igual al de la logística (0,6809); en la LGD el MLP (MAE 0,1834) no supera al Ridge (0,1831) con 33 veces más parámetros. Coincide con <a class="cite" href="#ref-grinsztajn">Grinsztajn et al., 2022</a>.</p>
       <p><strong>Corrección.</strong> Reportar las 30 semillas y concluir que la red no se justifica en estos datos tabulares.</p>
+      <p><strong>Lección aprendida.</strong> La suposición de que un modelo más grande o más complejo es automáticamente mejor no se sostiene en datos tabulares; cualquier afirmación de superioridad de un modelo sobre otro debe probarse con una comparación justa y repetida (varias semillas, mismas particiones), no asumirse por la arquitectura.</p>
 
       <h3>Hallazgo 5 — Scorecard con datos no alineados al modelo (código)</h3>
       <p><strong>Prompt.</strong> <em>«…Sé honesto conmigo, ¿sí puedes hacer la scorecard con datos creíbles?»</em></p>
@@ -733,6 +737,7 @@
       <p><strong>Cómo sospechamos.</strong> Pedimos de forma explícita honestidad y verificación de los datos usados.</p>
       <p><strong>Evidencia.</strong> Los puntos deben derivarse del logit real del modelo (\(\text{Score}=\text{Offset}-\text{Factor}\cdot z\)) y de la atribución por Gradientes Integrados del modelo entrenado, no de valores inventados.</p>
       <p><strong>Corrección.</strong> Regenerar la scorecard tomando como base el modelo de red guardado y verificar que sus resultados coincidan con las predicciones reales.</p>
+      <p><strong>Lección aprendida.</strong> Pedirle explícitamente honestidad a la IA no es una garantía de que los datos entregados sean reales; cualquier salida que alimente un artefacto de decisión (como una scorecard) debe verificarse contra las predicciones efectivas del modelo entrenado, nunca aceptarse por la confianza con la que la IA la presenta.</p>
     </section>
 
     <section class="section" id="referencias">
