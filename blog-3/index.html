@@ -1694,6 +1694,39 @@
     </p>
   </div>
 
+  <p>
+    <strong>Desempeño según el nivel de actividad del usuario.</strong> Para evaluar si contar con un historial más largo mejora la precisión de las recomendaciones, los 324 usuarios de prueba (semilla 42) se dividieron en dos segmentos según su número de interacciones positivas en entrenamiento (<code>resultados/analisis_actividad_usuarios.csv</code> y <code>resumen_actividad_usuarios.csv</code>), como muestra la Tabla 20b. En los usuarios de baja actividad (1 interacción en entrenamiento, 87,0 % de la muestra de prueba), Two-Tower BPR logra un Precision@10 de 0,0014 y un Recall@10 de 0,0142 (4 aciertos sobre 282 usuarios), apoyándose principalmente en las variables de perfil y preferencias. En contraste, en el segmento de mayor actividad (2 a 4 interacciones en entrenamiento, media 2,29; 42 usuarios), ningún acierto cae dentro del Top-10 (0,0000), lo que confirma que en este conjunto sintético agregar más reservas pasadas no aporta señal colaborativa adicional sobre el destino futuro.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 20b. Desempeño de Two-Tower BPR en prueba (K=10) según la actividad del usuario en entrenamiento (semilla 42). Fuente: elaboración propia (<code>resultados/resumen_actividad_usuarios.csv</code>).</caption>
+      <thead><tr><th>Segmento de actividad</th><th>Usuarios en prueba</th><th>Interacciones en train (rango / media)</th><th>Precision@10</th><th>Recall@10</th></tr></thead>
+      <tbody>
+        <tr><td>Baja actividad (1 interacción)</td><td>282 (87,0 %)</td><td>1 / 1,00</td><td>0,0014</td><td>0,0142</td></tr>
+        <tr><td>Mayor actividad (≥ 2 interacciones)</td><td>42 (13,0 %)</td><td>2–4 / 2,29</td><td>0,0000</td><td>0,0000</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    <strong>Ejemplos de recomendaciones y contraste con el historial.</strong> La Tabla 20c muestra el historial de entrenamiento, las preferencias declaradas y los destinos recomendados por Two-Tower BPR para 5 usuarios representativos de prueba (<code>resultados/recomendaciones_5_usuarios.csv</code>). Se observan dos comportamientos claros: por un lado, el modelo incorpora coherencia temática con el perfil (por ejemplo, para los usuarios 1, 397 y 598, cuyas preferencias son <em>Beaches, Historical</em>, los primeros lugares del ranking corresponden a variantes de Goa Beaches o Taj Mahal; y para el usuario 803, con historial en Goa Beaches y Leh Ladakh, domina Goa Beaches); por otro, se evidencia la repetición de variantes de un mismo destino base (hasta 9 posiciones ocupadas por distintos ID de Goa Beaches o Taj Mahal) y la influencia del sesgo de popularidad aprendido (en el usuario 197, con preferencias <em>Nature, Adventure</em>, se priorizan variantes de Goa Beaches), lo que refuerza la necesidad de postprocesamiento de diversidad en producción.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Tabla 20c. Historial de entrenamiento, preferencias y recomendaciones de Two-Tower BPR para 5 usuarios de prueba (semilla 42). Fuente: elaboración propia (<code>resultados/recomendaciones_5_usuarios.csv</code>).</caption>
+      <thead><tr><th>UserID</th><th>Preferencias declaradas</th><th>Historial en entrenamiento</th><th>Top-1 recomendado (ID y score)</th><th>Composición del Top-10 recomendado</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Beaches, Historical</td><td>Taj Mahal (Historical)</td><td>Goa Beaches (#387 · 0,235)</td><td>9 Goa Beaches (Beach), 1 Jaipur City (City)</td></tr>
+        <tr><td>197</td><td>Nature, Adventure</td><td>Taj Mahal (Historical)</td><td>Goa Beaches (#512 · 0,266)</td><td>9 Goa Beaches (Beach), 1 Jaipur City (City)</td></tr>
+        <tr><td>397</td><td>Beaches, Historical</td><td>Leh Ladakh (Adventure); Jaipur City (City)</td><td>Taj Mahal (#851 · 0,371)</td><td>7 Taj Mahal (Historical), 1 Jaipur City (City), 1 Goa Beaches (Beach), 1 Leh Ladakh (Adventure)</td></tr>
+        <tr><td>598</td><td>Beaches, Historical</td><td>Taj Mahal (Historical)</td><td>Taj Mahal (#851 · 0,358)</td><td>6 Taj Mahal (Historical), 2 Leh Ladakh (Adventure), 1 Kerala Backwaters (Nature), 1 Jaipur City (City)</td></tr>
+        <tr><td>803</td><td>Nature, Adventure</td><td>Goa Beaches (Beach); Leh Ladakh (Adventure)</td><td>Goa Beaches (#387 · 0,409)</td><td>9 Goa Beaches (Beach), 1 Taj Mahal (Historical)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h3 id="m3-negocio">5.8 Preguntas de negocio</h3>
   <h4>P1. Adquisición de clientes nuevos (arranque en frío)</h4>
   <p>
@@ -1747,16 +1780,16 @@
     Para orientar el presupuesto de mercadeo directo se segmentaron los usuarios en 5 clústeres
     mediante K-Means y se identificó el destino más recomendado en cada grupo: los clústeres 0 y 1
     se inclinan por Taj Mahal, mientras que los clústeres 2, 3 y 4 prefieren Leh Ladakh. Bajo
-    supuestos ilustrativos de campaña (alcance del 20 % de los elegibles, tasa de clic CTR del 5 %
-    y conversión CVR del 10 %), impactar a 201 de los 993 usuarios elegibles proyecta
-    <strong>1,005 conversiones mensuales</strong>.
+    supuestos ilustrativos de campaña (alcance del 35 % de los elegibles, tasa de clic CTR del 5 %
+    y conversión CVR del 10 %), impactar a 350 de los 993 usuarios elegibles proyecta
+    <strong>1,750 conversiones mensuales</strong> (17,50 clics esperados).
   </p>
   <p>
     <strong>Decisión operativa.</strong> Si se focaliza la pauta en un único destino emblema,
     dirigir <strong>Leh Ladakh</strong> a los clústeres 2, 3 y 4 (<strong>615 usuarios
-    elegibles</strong>, 125 impactados, 0,625 conversiones esperadas) supera en 64 % el retorno
-    estimado de pautar <strong>Taj Mahal</strong> en los clústeres 0 y 1 (378 elegibles, 76
-    impactados, 0,380 conversiones). Dado que las tasas CTR y CVR son supuestos no medidos en este
+    elegibles</strong>, 217 impactados, 1,085 conversiones esperadas) supera en 63,2 % el retorno
+    estimado de pautar <strong>Taj Mahal</strong> en los clústeres 0 y 1 (378 elegibles, 133
+    impactados, 0,665 conversiones). Dado que las tasas CTR y CVR son supuestos no medidos en este
     conjunto sintético, estas cifras deben tomarse como dimensionamiento inicial antes de ejecutar
     un piloto controlado (<code>resultados/simulacion_campana_negocio.csv</code>).
   </p>
