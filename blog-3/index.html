@@ -1050,11 +1050,12 @@
     DOI 10.17632/mzb4b6dff3.1): 7.276 imágenes válidas en cinco clases —<em>conducción segura</em>,
     <em>girando</em>, <em>hablando por teléfono</em>, <em>escribiendo en el teléfono</em> y
     <em>otra actividad</em>— tomadas con dos teléfonos en Dhaka (Bangladés). El artículo de
-    <em>Data in Brief</em> señala que parte del aumento de datos se guardó «en la misma carpeta que la
+    <em>Data in Brief</em> (Afridi et al., 2025) señala que parte del aumento de datos se guardó «en la misma carpeta que la
     clase original», lo que advierte de posibles copias casi idénticas mezcladas con las originales.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 15. Ejemplos representativos de cada una de las cinco clases.</h3></div></div>
-    <img src="assets/figuras/m2/m2_ejemplos_clases.png" alt="Ejemplos de imágenes por clase de conducta del conductor" style="width:100%;display:block;"></div>
+    <img src="assets/figuras/m2/m2_ejemplos_clases.png" alt="Ejemplos de imágenes por clase de conducta del conductor" style="width:100%;display:block;">
+    <p class="table-note">Fuente: imágenes del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
   <p>
     El conjunto está moderadamente balanceado (de 16&nbsp;% a 23&nbsp;% por clase, Figura 16). No hay
     duplicados exactos por MD5, pero sí <strong>99.878 pares casi idénticos</strong> (distancia de
@@ -1062,7 +1063,17 @@
     con el aumento descrito por los autores. El 91&nbsp;% de las imágenes son de 640×480.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 16. Distribución de imágenes por clase.</h3></div></div>
-    <img src="assets/figuras/m2/m2_distribucion_clases.png" alt="Número de imágenes por clase" style="width:100%;display:block;"></div>
+    <img src="assets/figuras/m2/m2_distribucion_clases.png" alt="Número de imágenes por clase" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia a partir del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
+
+  <p>
+    <strong>Hipótesis de dificultad.</strong> Antes de modelar se planteó qué clases serían las más
+    difíciles de separar: <em>hablando por teléfono</em> y <em>otra actividad</em>, porque en ambas el
+    conductor tiene una mano fuera del volante y la cabeza puede estar girada. En cambio
+    <em>escribiendo en el teléfono</em> (mirada baja hacia el regazo) y <em>girando</em> (volante
+    girado y torso rotado) tienen señales visuales más distintivas. La matriz de confusión de la
+    sección 4.6 y los errores de la Figura 23 confirman la hipótesis.
+  </p>
 
   <h3 id="m2-particion">4.3 Partición sin fuga de información</h3>
   <p>
@@ -1074,7 +1085,8 @@
     hizo por <strong>grupos completos</strong>, no por imágenes, y estratificado por clase.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 17. Distribución de las particiones por clase.</h3></div></div>
-    <img src="assets/figuras/m2/m2_distribucion_particiones.png" alt="Distribución de train, validación y prueba por clase" style="width:100%;display:block;"></div>
+    <img src="assets/figuras/m2/m2_distribucion_particiones.png" alt="Distribución de train, validación y prueba por clase" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia.</p></div>
   <p>
     Se verificó explícitamente que <strong>ningún grupo quedara partido</strong> entre particiones
     (0 fugas). Resultado: 5.015 imágenes de entrenamiento, 1.127 de validación y 1.134 de prueba.
@@ -1110,15 +1122,131 @@
   <h3 id="m2-metodologia">4.5 Metodología</h3>
   <p>
     Sobre la misma partición se compararon tres modelos con el mismo protocolo: un
-    <strong>modelo de referencia</strong> (ResNet18 preentrenada y congelada como extractor, con una
+    <strong>modelo de referencia</strong> (ResNet18 preentrenada —He et al., 2016— y congelada como extractor, con una
     regresión logística multinomial encima), una <strong>CNN diseñada y entrenada desde cero</strong>
     (red a) y una <strong>ResNet18 con ajuste fino</strong> (red b), esta con calentamiento de la cabeza
     y tasas diferenciadas. Para ResNet18 se hizo una búsqueda en rejilla sobre la tasa de aprendizaje y
     el <em>dropout</em>, eligiendo por F1 macro en <strong>validación</strong> y registrando el
     presupuesto (número de configuraciones y tiempo). La configuración final se reentrenó con
     <strong>30 semillas</strong>, reportando media, desviación, mejor y peor valor. Todas las imágenes se
-    procesaron a 160×160.
+    procesaron a 160×160. La Figura 18 resume las tres arquitecturas lado a lado, con las dimensiones de
+    entrada y salida de cada capa, las activaciones y los parámetros entrenables: la diferencia de
+    escala entre ellas —de 2.565 a 11,2 millones de parámetros— es la que explica buena parte de los
+    resultados de la sección 4.6.
   </p>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 18. Arquitectura de los tres modelos comparados: capas, dimensiones de entrada y salida, activaciones y parámetros entrenables.</h3></div></div>
+  <svg viewBox="0 0 900 872" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Diagrama de las tres arquitecturas del Módulo 2: referencia con ResNet18 congelada más regresión logística, CNN de cuatro bloques entrenada desde cero, y ResNet18 con ajuste fino."
+       style="width:100%;height:auto;display:block;font-family:inherit">
+    <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--soft)"/></marker></defs>
+    <text x="147" y="22" font-size="15" fill="var(--blue)" text-anchor="middle" font-weight="700">Referencia</text>
+    <text x="147" y="41" font-size="12.5" fill="var(--blue)" text-anchor="middle" font-weight="700">2.565 parámetros entrenables</text>
+    <rect x="10" y="60" width="275" height="39" rx="7" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="147" y="82" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Imagen RGB · 3×160×160</text>
+    <path d="M 147 99 L 147 127" stroke="var(--blue)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="157" y="120" font-size="11" fill="var(--muted)" text-anchor="start">→ vector 512</text>
+    <rect x="10" y="133" width="275" height="73" rx="7" fill="#eef1f5" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="147" y="155" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">ResNet18 preentrenada (ImageNet)</text>
+    <text x="147" y="172" font-size="12.4" fill="var(--soft)" text-anchor="middle">CONGELADA como extractor</text>
+    <text x="147" y="189" font-size="12.4" fill="var(--soft)" text-anchor="middle">11.176.512 par. no entrenables</text>
+    <path d="M 147 206 L 147 234" stroke="var(--blue)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="157" y="227" font-size="11" fill="var(--muted)" text-anchor="start">→ logits 5</text>
+    <rect x="10" y="240" width="275" height="56" rx="7" fill="#eaf1fb" stroke="var(--blue)" stroke-width="1.2"/>
+    <text x="147" y="262" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Regresión logística multinomial</text>
+    <text x="147" y="279" font-size="12.4" fill="var(--soft)" text-anchor="middle">Lineal 512→5 · 2.565 parámetros</text>
+    <path d="M 147 296 L 147 324" stroke="var(--blue)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <rect x="10" y="330" width="275" height="39" rx="7" fill="#fff" stroke="var(--blue)" stroke-width="1.2"/>
+    <text x="147" y="352" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Softmax · 5 clases</text>
+    <text x="450" y="22" font-size="15" fill="var(--teal)" text-anchor="middle" font-weight="700">Red (a) · CNN desde cero</text>
+    <text x="450" y="41" font-size="12.5" fill="var(--teal)" text-anchor="middle" font-weight="700">390.181 parámetros entrenables</text>
+    <rect x="313" y="60" width="275" height="39" rx="7" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="450" y="82" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Imagen RGB · 3×160×160</text>
+    <path d="M 450 99 L 450 127" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="460" y="120" font-size="11" fill="var(--muted)" text-anchor="start">→ 32×80×80</text>
+    <rect x="313" y="133" width="275" height="73" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="155" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Bloque 1</text>
+    <text x="450" y="172" font-size="12.4" fill="var(--soft)" text-anchor="middle">Conv 3×3 (3→32) · BN · ReLU</text>
+    <text x="450" y="189" font-size="12.4" fill="var(--soft)" text-anchor="middle">MaxPool 2×2 · 928 parámetros</text>
+    <path d="M 450 206 L 450 234" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="460" y="227" font-size="11" fill="var(--muted)" text-anchor="start">→ 64×40×40</text>
+    <rect x="313" y="240" width="275" height="73" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="262" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Bloque 2</text>
+    <text x="450" y="279" font-size="12.4" fill="var(--soft)" text-anchor="middle">Conv 3×3 (32→64) · BN · ReLU</text>
+    <text x="450" y="296" font-size="12.4" fill="var(--soft)" text-anchor="middle">MaxPool 2×2 · 18.560 parámetros</text>
+    <path d="M 450 313 L 450 341" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="460" y="334" font-size="11" fill="var(--muted)" text-anchor="start">→ 128×20×20</text>
+    <rect x="313" y="347" width="275" height="73" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="369" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Bloque 3</text>
+    <text x="450" y="386" font-size="12.4" fill="var(--soft)" text-anchor="middle">Conv 3×3 (64→128) · BN · ReLU</text>
+    <text x="450" y="403" font-size="12.4" fill="var(--soft)" text-anchor="middle">MaxPool 2×2 · 73.984 parámetros</text>
+    <path d="M 450 420 L 450 448" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="460" y="441" font-size="11" fill="var(--muted)" text-anchor="start">→ 256×1×1</text>
+    <rect x="313" y="454" width="275" height="73" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="476" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Bloque 4</text>
+    <text x="450" y="493" font-size="12.4" fill="var(--soft)" text-anchor="middle">Conv 3×3 (128→256) · BN · ReLU</text>
+    <text x="450" y="510" font-size="12.4" fill="var(--soft)" text-anchor="middle">AvgPool 1×1 · 295.424 parámetros</text>
+    <path d="M 450 527 L 450 555" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="460" y="548" font-size="11" fill="var(--muted)" text-anchor="start">→ logits 5</text>
+    <rect x="313" y="561" width="275" height="56" rx="7" fill="#fff" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="583" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Flatten · Dropout p=0,3</text>
+    <text x="450" y="600" font-size="12.4" fill="var(--soft)" text-anchor="middle">Lineal 256→5 · 1.285 parámetros</text>
+    <path d="M 450 617 L 450 645" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <rect x="313" y="651" width="275" height="39" rx="7" fill="#fff" stroke="var(--teal)" stroke-width="1.2"/>
+    <text x="450" y="673" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Softmax · 5 clases</text>
+    <text x="753" y="22" font-size="15" fill="var(--amber)" text-anchor="middle" font-weight="700">Red (b) · ResNet18 ajuste fino</text>
+    <text x="753" y="41" font-size="12.5" fill="var(--amber)" text-anchor="middle" font-weight="700">11.179.077 parámetros entrenables</text>
+    <rect x="615" y="60" width="275" height="39" rx="7" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="753" y="82" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Imagen RGB · 3×160×160</text>
+    <path d="M 753 99 L 753 127" stroke="var(--amber)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="763" y="120" font-size="11" fill="var(--muted)" text-anchor="start">→ vector 512</text>
+    <rect x="615" y="133" width="275" height="90" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>
+    <text x="753" y="155" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">ResNet18 preentrenada (ImageNet)</text>
+    <text x="753" y="172" font-size="12.4" fill="var(--soft)" text-anchor="middle">entrenable con tasa reducida</text>
+    <text x="753" y="189" font-size="12.4" fill="var(--soft)" text-anchor="middle">(0,1 × la tasa de la cabeza)</text>
+    <text x="753" y="206" font-size="12.4" fill="var(--soft)" text-anchor="middle">11.176.512 parámetros</text>
+    <path d="M 753 223 L 753 251" stroke="var(--amber)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <text x="763" y="244" font-size="11" fill="var(--muted)" text-anchor="start">→ logits 5</text>
+    <rect x="615" y="257" width="275" height="56" rx="7" fill="#fff" stroke="var(--amber)" stroke-width="1.2"/>
+    <text x="753" y="279" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Cabeza nueva</text>
+    <text x="753" y="296" font-size="12.4" fill="var(--soft)" text-anchor="middle">Lineal 512→5 · 2.565 parámetros</text>
+    <path d="M 753 313 L 753 341" stroke="var(--amber)" stroke-width="1.3" marker-end="url(#pf)"/>
+    <rect x="615" y="347" width="275" height="39" rx="7" fill="#fff" stroke="var(--amber)" stroke-width="1.2"/>
+    <text x="753" y="369" font-size="13.4" fill="var(--ink)" text-anchor="middle" font-weight="600">Softmax · 5 clases</text>
+    <text x="147" y="724" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">Solo aprende la capa lineal final: mide</text>
+    <text x="147" y="739" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">cuánto aportan las características de</text>
+    <text x="147" y="754" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">ImageNet sin adaptarlas.</text>
+    <text x="450" y="724" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">Todo se aprende desde cero. 40 épocas</text>
+    <text x="450" y="739" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">con parada temprana (paciencia 8).</text>
+    <text x="753" y="724" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">Calentamiento: las 2 primeras épocas el</text>
+    <text x="753" y="739" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">cuerpo va congelado y solo aprende la</text>
+    <text x="753" y="754" font-size="11" fill="var(--muted)" text-anchor="middle" font-style="italic">cabeza; luego se descongela. 12 épocas.</text>
+    <text x="450" y="800" font-size="11" fill="var(--muted)" text-anchor="middle">Las entradas se normalizan con la media y la desviación de ImageNet. Aumento en entrenamiento: rotación</text>
+    <text x="450" y="815" font-size="11" fill="var(--muted)" text-anchor="middle">U(−10°, 10°), brillo y recorte; no se usa volteo horizontal porque intercambiaría izquierda y derecha del</text>
+    <text x="450" y="830" font-size="11" fill="var(--muted)" text-anchor="middle">conductor, señal relevante para la clase «girando». Los tres modelos se entrenan sobre la misma partición sin</text>
+    <text x="450" y="845" font-size="11" fill="var(--muted)" text-anchor="middle">fuga y se evalúan con el mismo protocolo.</text>
+  </svg>
+    <p class="table-note">La referencia solo entrena la capa lineal final (2.565 parámetros); la CNN desde cero entrena 390.181, y la ResNet18 con ajuste fino, 11.179.077. Fuente: elaboración propia.</p></div>
+  <p>
+    <strong>Búsqueda y presupuesto.</strong> La rejilla sobre ResNet18 combinó dos tasas de aprendizaje
+    y dos valores de <em>dropout</em>, con 2 épocas de calentamiento fijas: cuatro configuraciones, cada
+    una entrenada 6 épocas con una sola semilla y evaluada por F1 macro en validación (Tabla 15b). Ganó
+    \(\eta = 10^{-3}\) con <em>dropout</em> 0,3, y esa configuración se reentrenó con 30 semillas. El
+    presupuesto se declara explícitamente: 4 configuraciones × 6 épocas para la búsqueda, y un tiempo
+    medio por semilla de ≈71 s en ResNet18 y ≈80 s en la CNN. Para la CNN desde cero se fijó una sola
+    configuración por límite de cómputo (GPU de Kaggle, ≈2 h), y la referencia logística se ajustó una
+    vez con \(C=1\); la regla de comparación justa exige <strong>reportar</strong> el presupuesto, no
+    igualarlo entre familias de modelos.
+  </p>
+  <div class="table-wrap"><table><caption>Tabla 15b. Rejilla de búsqueda de ResNet18 y presupuesto. Fuente: elaboración propia.</caption>
+    <thead><tr><th>Configuración</th><th>Tasa de aprendizaje</th><th>Dropout</th><th>Épocas</th><th>Semillas</th></tr></thead>
+    <tbody>
+      <tr><td><strong>C1 (ganadora)</strong></td><td><strong>10<sup>-3</sup></strong></td><td><strong>0,3</strong></td><td>6</td><td>1</td></tr>
+      <tr><td>C2</td><td>10<sup>-3</sup></td><td>0,5</td><td>6</td><td>1</td></tr>
+      <tr><td>C3</td><td>3·10<sup>-4</sup></td><td>0,3</td><td>6</td><td>1</td></tr>
+      <tr><td>C4</td><td>3·10<sup>-4</sup></td><td>0,5</td><td>6</td><td>1</td></tr>
+      <tr><td>Reentrenamiento final (C1)</td><td>10<sup>-3</sup></td><td>0,3</td><td>12</td><td><strong>30</strong></td></tr>
+    </tbody></table></div>
 
   <h3 id="m2-resultados">4.6 Resultados y evaluación</h3>
   <div class="table-wrap"><table><caption>Tabla 16. Desempeño en prueba (30 semillas). Fuente: elaboración propia.</caption>
@@ -1130,12 +1258,30 @@
     </tbody></table></div>
   <p>
     La ResNet18 supera a la referencia por unos 31 puntos y es muy estable; la CNN desde cero apenas la
-    iguala en promedio y es muy variable entre semillas (Figura 18).
+    iguala en promedio y es muy variable entre semillas (Figura 20).
   </p>
-  <div class="chart-card"><div class="chart-head"><div><h3>Figura 18. Dispersión del F1 macro en prueba entre las 30 semillas.</h3></div></div>
-    <img src="assets/figuras/m2/m2_boxplots_semillas.png" alt="Boxplots del F1 por semilla para las dos redes" style="width:100%;display:block;"></div>
-  <div class="chart-card"><div class="chart-head"><div><h3>Figura 19. Matriz de confusión en prueba (ResNet18, semilla 42).</h3></div></div>
-    <img src="assets/figuras/m2/m2_matriz_confusion.png" alt="Matriz de confusión de las cinco clases" style="width:100%;display:block;"></div>
+  <p>
+    Las curvas de aprendizaje de las 30 semillas (Figura 19) explican de dónde sale esa diferencia de
+    estabilidad. En la ResNet18 la pérdida de validación cae de golpe en las tres primeras épocas y se
+    aplana, y la exactitud de validación de las 30 semillas converge a una banda estrecha en torno a
+    0,93–0,95: el ajuste fino llega al mismo sitio sin importar la semilla. En la CNN desde cero, en
+    cambio, la pérdida de validación es <strong>ruidosa y con picos</strong> mientras la de
+    entrenamiento baja suave, y la exactitud de validación sigue dispersa entre 0,2 y 0,85 al final del
+    presupuesto de épocas, todavía subiendo: la red ni converge ni lo hace al mismo punto en cada
+    corrida. Esa dispersión es la que aparece resumida en la Figura 20. En la ResNet18 también se ve una
+    brecha moderada entre entrenamiento y validación al final del entrenamiento, señal de
+    sobreajuste leve que la parada temprana y el <em>dropout</em> contienen.
+  </p>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 19. Curvas de aprendizaje (pérdida de entrenamiento y validación por época) de la ResNet18 con ajuste fino (arriba) y de la CNN desde cero (abajo).</h3></div></div>
+    <img src="assets/figuras/m2/m2_curvas_resnet18.png" alt="Curvas de pérdida de entrenamiento y validación de la ResNet18 con ajuste fino" style="width:100%;display:block;">
+    <img src="assets/figuras/m2/m2_curvas_cnn_scratch.png" alt="Curvas de pérdida de entrenamiento y validación de la CNN entrenada desde cero" style="width:100%;display:block;margin-top:10px;">
+    <p class="table-note">Fuente: elaboración propia.</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 20. Dispersión del F1 macro en prueba entre las 30 semillas.</h3></div></div>
+    <img src="assets/figuras/m2/m2_boxplots_semillas.png" alt="Boxplots del F1 por semilla para las dos redes" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia.</p></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 21. Matriz de confusión en prueba (ResNet18, semilla 42).</h3></div></div>
+    <img src="assets/figuras/m2/m2_matriz_confusion.png" alt="Matriz de confusión de las cinco clases" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia.</p></div>
   <div class="table-wrap"><table><caption>Tabla 17. Métricas por clase del mejor modelo (ResNet18, prueba). Fuente: elaboración propia.</caption>
     <thead><tr><th>Clase</th><th>Precisión</th><th>Sensibilidad</th><th>F1</th><th>Soporte</th></tr></thead>
     <tbody>
@@ -1149,18 +1295,51 @@
     El punto débil es <em>otra actividad</em>: recibe falsos positivos de otras clases. En particular,
     40 de las 269 imágenes de <em>hablando por teléfono</em> se predicen como <em>otra actividad</em>.
   </p>
+  <p>
+    Para entender <em>qué</em> acierta y <em>qué</em> falla el modelo, las Figuras 22 y 23 muestran los
+    diez aciertos y los diez errores de mayor confianza en prueba.
+  </p>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 22. Los diez aciertos de mayor confianza en prueba (ResNet18, semilla 42).</h3></div></div>
+    <img src="assets/figuras/m2/m2_aciertos.png" alt="Diez imágenes clasificadas correctamente con la etiqueta real y la predicha" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia sobre imágenes del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
+  <p>
+    Los aciertos más seguros se concentran en <em>girando</em> (seis de diez) y en <em>conducción
+    segura</em>, las dos clases con la señal visual más inequívoca: el volante girado con el torso
+    rotado, o ambas manos al volante con la mirada al frente. Esto confirma la hipótesis de dificultad
+    planteada en la sección 4.2.
+  </p>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 23. Los diez errores de mayor confianza en prueba (ResNet18, semilla 42).</h3></div></div>
+    <img src="assets/figuras/m2/m2_errores.png" alt="Diez imágenes mal clasificadas con la etiqueta real y la predicha" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia sobre imágenes del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
+  <p>
+    Los errores se reparten en dos grupos, y ninguno es casual. <strong>Cinco de los diez</strong> son
+    <em>hablando por teléfono</em> predicho como <em>otra actividad</em> con 99&nbsp;% de confianza:
+    exactamente la confusión que anticipaba la hipótesis y que el Grad-CAM explica en la sección 4.7,
+    porque el modelo mira la postura y no alcanza a mirar el teléfono. <strong>Los otros cinco</strong>
+    son más incómodos: son imágenes etiquetadas como <em>otra actividad</em> en las que la conductora
+    aparece con ambas manos en el volante y la mirada al frente, y que el modelo predice como
+    <em>conducción segura</em> con 100&nbsp;% de confianza. Al inspeccionarlas, la etiqueta original es
+    dudosa, y además son fotogramas casi idénticos de la misma sesión. Es decir, parte del «error»
+    medido no es error del modelo sino <strong>ruido de etiquetado</strong> del conjunto de datos, de
+    modo que la exactitud real podría estar subestimada. Es también la razón por la que la sección 6.2
+    exige revisión humana antes de usar un evento individual para sancionar a un conductor.
+  </p>
 
   <h3 id="m2-interpretabilidad">4.7 Interpretabilidad</h3>
   <p>
-    Grad-CAM responde la pregunta clave: ¿el modelo mira al conductor y al teléfono, o al fondo?
-    (Figura 20). El calor se concentra en la zona central de la cabina —torso, manos y volante— y no en
+    Grad-CAM (Selvaraju et al., 2017) responde la pregunta clave: ¿el modelo mira al conductor y al
+    teléfono, o al fondo? (Figura 24). El mapa se calcula sobre las activaciones de la <strong>última
+    capa convolucional de la ResNet18, el bloque <code>layer4</code></strong>, ponderadas por el
+    gradiente medio de la clase predicha. Esa capa opera a baja resolución sobre entradas de 160&nbsp;px,
+    así que la localización es gruesa por construcción: marca regiones amplias, no el objeto exacto. El calor se concentra en la zona central de la cabina —torso, manos y volante— y no en
     las ventanas ni el fondo, lo que indica que el modelo no se apoya en un atajo del entorno. Sin
     embargo, <strong>rara vez sube hasta el teléfono o la mano a la altura de la oreja</strong>, que es la
     señal discriminante; esto explica la confusión entre <em>hablar por teléfono</em> y <em>otra
     actividad</em>.
   </p>
-  <div class="chart-card"><div class="chart-head"><div><h3>Figura 20. Grad-CAM sobre aciertos (izquierda) y errores (derecha).</h3></div></div>
-    <img src="assets/figuras/m2/m2_gradcam.png" alt="Mapas Grad-CAM sobre la imagen del conductor" style="width:100%;display:block;"></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 24. Grad-CAM sobre aciertos (izquierda) y errores (derecha).</h3></div></div>
+    <img src="assets/figuras/m2/m2_gradcam.png" alt="Mapas Grad-CAM sobre la imagen del conductor" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia a partir del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
 
   <h3 id="m2-negocio">4.8 Preguntas de negocio</h3>
   <p>
@@ -1169,10 +1348,11 @@
     probabilidades de las tres clases distractoras, y el umbral se elige <strong>en validación</strong>
     buscando detectar al menos el 95&nbsp;% de las distracciones (umbral 0,82). Con ese umbral, en prueba
     quedan <strong>40 falsas alarmas y 67 distracciones no detectadas por cada 1.000 imágenes</strong>;
-    la curva de compromiso (Figura 21) permite a la empresa mover ese punto según el costo de cada error.
+    la curva de compromiso (Figura 25) permite a la empresa mover ese punto según el costo de cada error.
   </p>
-  <div class="chart-card"><div class="chart-head"><div><h3>Figura 21. Compromiso entre falsas alarmas y distracciones no detectadas (prueba).</h3></div></div>
-    <img src="assets/figuras/m2/m2_politica_alertas.png" alt="Curva de falsas alarmas frente a distracciones no detectadas" style="width:100%;display:block;"></div>
+  <div class="chart-card"><div class="chart-head"><div><h3>Figura 25. Compromiso entre falsas alarmas y distracciones no detectadas (prueba).</h3></div></div>
+    <img src="assets/figuras/m2/m2_politica_alertas.png" alt="Curva de falsas alarmas frente a distracciones no detectadas" style="width:100%;display:block;">
+    <p class="table-note">Fuente: elaboración propia.</p></div>
   <p>
     <strong>Generalización a Colombia:</strong> el modelo se entrenó con datos de Dhaka (vehículos,
     tableros, vestimenta e iluminación propios), por lo que cabe esperar caída de desempeño por cambio de
@@ -1255,7 +1435,7 @@
 
   <h3 id="m3-descriptivo">5.3 Análisis descriptivo</h3>
   <p>
-    La distribución de interacciones refleja una escasez extrema de señal (Figura 22). Del lado de
+    La distribución de interacciones refleja una escasez extrema de señal (Figura 26). Del lado de
     la demanda, el 39,34 % de los usuarios tiene una o ninguna interacción y el 67,37 % registra
     dos o menos, lo que limita la reconstrucción de historiales largos. Del lado de la oferta, cada
     destino recibe en promedio 2 interacciones (máximo 7), por lo que la curva de popularidad
@@ -1264,10 +1444,10 @@
   </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 22. Distribución de interacciones por usuario y por destino (cola larga).</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 26. Distribución de interacciones por usuario y por destino (cola larga).</h3></div></div>
     <img src="assets/figuras/m3/fig1_cola_larga_interacciones.png" alt="Distribución de interacciones por usuario y destino" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 22. A la izquierda, frecuencia de interacciones por usuario; a la derecha, por destino.
+      Figura 26. A la izquierda, frecuencia de interacciones por usuario; a la derecha, por destino.
       De los 999 usuarios, casi el 40 % tiene una o ninguna interacción registrada y el máximo por cliente es 7; del lado del catálogo, ninguno de los 1.000 destinos supera las 7 reservas. En la operación comercial, depender exclusivamente del historial transaccional dejaría a una gran parte de los clientes sin recomendaciones personalizadas, por lo que resulta indispensable capturar preferencias durante el registro y evaluar políticas de arranque en frío. Fuente: elaboración propia.
     </p>
   </div>
@@ -1395,13 +1575,13 @@
     ítems vistos y las mismas particiones: <strong>Popularidad</strong> (ranking global de los
     destinos con más interacciones positivas en entrenamiento), <strong>SVD truncada</strong>
     (32 componentes sobre la matriz de calificaciones, que explica el 16,43 % de la varianza) y
-    <strong>Two-Tower BPR</strong> (<strong>74.016 parámetros entrenables</strong>, Figura 23),
+    <strong>Two-Tower BPR</strong> (<strong>74.016 parámetros entrenables</strong>, Figura 27),
     elegida porque permite precalcular los vectores del catálogo y servir recomendaciones en
     milisegundos.
   </p>
   <p>
     Se evaluaron 6 configuraciones de hiperparámetros definidas en <code>config.py</code> usando
-    NDCG@10 de validación como criterio (Figura 24). La búsqueda favoreció a <strong>C3</strong>
+    NDCG@10 de validación como criterio (Figura 28). La búsqueda favoreció a <strong>C3</strong>
     (embedding 32, capa oculta 64, tasa de aprendizaje \(0{,}003\) y dropout \(0{,}25\), con
     NDCG@10 de validación de 0,01486), seguida de C5 (0,01110) y C4 (tasa \(0{,}001\), 0,00877);
     en contraste, C2 (embedding 16 y tasa \(0{,}001\)) no logró separar pares positivos de
@@ -1412,33 +1592,33 @@
     C3 (\(\text{lr} = 0{,}003\)), las 30 corridas finales y el modelo guardado en
     <code>modelos/</code> emplean los hiperparámetros por defecto centralizados en
     <code>config.py</code>, correspondientes a <strong>C4</strong> (\(\text{lr} = 0{,}001\),
-    misma arquitectura y mismos 74.016 parámetros, con parada temprana mostrada en la Figura 25).
+    misma arquitectura y mismos 74.016 parámetros, con parada temprana mostrada en la Figura 29).
     Dado que la partición de validación contiene solo 114 usuarios y el NDCG@10 de una sola semilla
     presenta alta varianza, la diferencia entre C3 y C4 no es concluyente y se reporta aquí de
     forma transparente.
   </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 23. Arquitectura Two-Tower BPR.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 27. Arquitectura Two-Tower BPR.</h3></div></div>
     <img src="assets/figuras/m3/fig0_arquitectura_twotower.png" alt="Diagrama de la arquitectura Two-Tower BPR con 74016 parámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 23. Arquitectura Two-Tower BPR (74.016 parámetros entrenables). La red procesa por separado al cliente (torre izquierda: embedding de identidad + 10 variables de perfil) y al destino (torre derecha: embedding + 16 atributos del catálogo), proyectando ambos a vectores normalizados de 32 dimensiones comparados mediante producto punto escalado. En producción, la empresa puede precalcular una sola vez los vectores de los 1.000 destinos y calcular la afinidad en milisegundos al abrir la aplicación. Fuente: elaboración propia.
+      Figura 27. Arquitectura Two-Tower BPR (74.016 parámetros entrenables). La red procesa por separado al cliente (torre izquierda: embedding de identidad + 10 variables de perfil) y al destino (torre derecha: embedding + 16 atributos del catálogo), proyectando ambos a vectores normalizados de 32 dimensiones comparados mediante producto punto escalado. En producción, la empresa puede precalcular una sola vez los vectores de los 1.000 destinos y calcular la afinidad en milisegundos al abrir la aplicación. Fuente: elaboración propia.
     </p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 24. Búsqueda de hiperparámetros en validación.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 28. Búsqueda de hiperparámetros en validación.</h3></div></div>
     <img src="assets/figuras/m3/fig3_busqueda_hiperparametros.png" alt="Resultados de búsqueda de hiperparámetros" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 24. NDCG@10 de validación para las 6 configuraciones evaluadas en <code>config.py</code>. Las arquitecturas de 32 dimensiones (C3, C4, C5) superan tanto a las redes demasiado pequeñas (C2, estancada en 0,00000) como a duplicar la capacidad a 64 dimensiones (C6, 164.416 parámetros, donde el NDCG@10 cae a 0,00846 por sobreajuste sobre un conjunto disperso). Fuente: elaboración propia.
+      Figura 28. NDCG@10 de validación para las 6 configuraciones evaluadas en <code>config.py</code>. Las arquitecturas de 32 dimensiones (C3, C4, C5) superan tanto a las redes demasiado pequeñas (C2, estancada en 0,00000) como a duplicar la capacidad a 64 dimensiones (C6, 164.416 parámetros, donde el NDCG@10 cae a 0,00846 por sobreajuste sobre un conjunto disperso). Fuente: elaboración propia.
     </p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 25. Curvas de aprendizaje con parada temprana.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 29. Curvas de aprendizaje con parada temprana.</h3></div></div>
     <img src="assets/figuras/m3/fig2_curvas_aprendizaje_early_stopping.png" alt="Curvas de aprendizaje y early stopping" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 25. Evolución de la pérdida BPR de entrenamiento y del NDCG@10 de validación por época con parada temprana (paciencia de 7 épocas). Mientras la pérdida de entrenamiento desciende de forma continua, el desempeño en validación alcanza su máximo temprano y luego se degrada por memorización, por lo que la parada temprana congela los pesos en el punto de mejor generalización. Fuente: elaboración propia.
+      Figura 29. Evolución de la pérdida BPR de entrenamiento y del NDCG@10 de validación por época con parada temprana (paciencia de 7 épocas). Mientras la pérdida de entrenamiento desciende de forma continua, el desempeño en validación alcanza su máximo temprano y luego se degrada por memorización, por lo que la parada temprana congela los pesos en el punto de mejor generalización. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1466,7 +1646,7 @@
   </p>
   <p>
     Para obtener una conclusión rigurosa, se evaluaron los tres modelos sobre <strong>30 particiones
-    y semillas independientes</strong> (semillas 42 a 71, <code>comparar.py</code>, Figura 26).
+    y semillas independientes</strong> (semillas 42 a 71, <code>comparar.py</code>, Figura 30).
     Two-Tower BPR alcanzó un NDCG@10 medio de <strong>0,0056 ± 0,0030</strong> (rango
     [0,0000; 0,0124]), frente a <strong>0,0054 ± 0,0029</strong> de SVD (rango [0,0013; 0,0156]) y
     <strong>0,0044 ± 0,0024</strong> de Popularidad (rango [0,0009; 0,0092]). Aunque la red supera
@@ -1477,39 +1657,39 @@
     la diferencia entre modelos: Popularidad oscila entre 0,0009 y 0,0092 según la semilla.
   </p>
   <p>
-    Las Figuras 20, 21 y 22 complementan el análisis mostrando la evolución de las métricas al
+    Las Figuras 31, 32 y 33 complementan el análisis mostrando la evolución de las métricas al
     ampliar \(K\), la concentración comercial del catálogo y la estructura latente de los destinos.
   </p>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 26. Diagrama de caja del NDCG@10 en prueba a lo largo de 30 semillas.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 30. Diagrama de caja del NDCG@10 en prueba a lo largo de 30 semillas.</h3></div></div>
     <img src="assets/figuras/m3/fig_boxplot_ndcg10.png" alt="Boxplot de NDCG@10 en 30 semillas por modelo" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 26. Distribución de NDCG@10 en prueba sobre 30 particiones y semillas (el rombo blanco marca la media). Two-Tower BPR logra la media más alta (0,0056), pero su distribución se solapa ampliamente con SVD (0,0054, Wilcoxon p = 0,45) y presenta mayor dispersión, llegando a 0,0000 en su peor partición. En la práctica, esto indica que la red no debe reemplazar sin validación a los métodos clásicos mientras no se cuente con datos reales más densos y pruebas A/B en producción. Fuente: elaboración propia.
+      Figura 30. Distribución de NDCG@10 en prueba sobre 30 particiones y semillas (el rombo blanco marca la media). Two-Tower BPR logra la media más alta (0,0056), pero su distribución se solapa ampliamente con SVD (0,0054, Wilcoxon p = 0,45) y presenta mayor dispersión, llegando a 0,0000 en su peor partición. En la práctica, esto indica que la red no debe reemplazar sin validación a los métodos clásicos mientras no se cuente con datos reales más densos y pruebas A/B en producción. Fuente: elaboración propia.
     </p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 27. Precision, Recall y NDCG en función de la longitud de lista K.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 31. Precision, Recall y NDCG en función de la longitud de lista K.</h3></div></div>
     <img src="assets/figuras/m3/fig4_metricas_vs_k.png" alt="Métricas vs K para los tres modelos" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 27. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de \(K=1\) a \(K=20\). Recall@K y NDCG@K crecen de manera sostenida a medida que se muestran más opciones. Desde el diseño de producto (UX), presentar 10 tarjetas en la vitrina principal y habilitar un botón «Ver más» hasta 20 opciones maximiza el descubrimiento de catálogo sin saturar la interfaz móvil. Fuente: elaboración propia.
+      Figura 31. Comportamiento de las métricas al ampliar el carrusel de recomendaciones de \(K=1\) a \(K=20\). Recall@K y NDCG@K crecen de manera sostenida a medida que se muestran más opciones. Desde el diseño de producto (UX), presentar 10 tarjetas en la vitrina principal y habilitar un botón «Ver más» hasta 20 opciones maximiza el descubrimiento de catálogo sin saturar la interfaz móvil. Fuente: elaboración propia.
     </p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 28. Curvas de Lorenz de concentración de recomendaciones (Top-10).</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 32. Curvas de Lorenz de concentración de recomendaciones (Top-10).</h3></div></div>
     <img src="assets/figuras/m3/fig5_concentracion_lorenz_gini.png" alt="Curvas de Lorenz de concentración de recomendaciones" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 28. Desigualdad en la exposición del catálogo. Popularidad concentra todas sus recomendaciones en el 1,5 % de los destinos (Gini = 0,990), mientras que Two-Tower BPR amplía la cobertura hasta el 11,8 % (118 de 1.000 destinos), pero mantiene un índice de Gini de 0,9583. Si se despliega sin filtros, el sistema concentrará la demanda en pocos paquetes turísticos (Taj Mahal y Leh Ladakh) y dejará 882 destinos sin exposición. Fuente: elaboración propia.
+      Figura 32. Desigualdad en la exposición del catálogo. Popularidad concentra todas sus recomendaciones en el 1,5 % de los destinos (Gini = 0,990), mientras que Two-Tower BPR amplía la cobertura hasta el 11,8 % (118 de 1.000 destinos), pero mantiene un índice de Gini de 0,9583. Si se despliega sin filtros, el sistema concentrará la demanda en pocos paquetes turísticos (Taj Mahal y Leh Ladakh) y dejará 882 destinos sin exposición. Fuente: elaboración propia.
     </p>
   </div>
 
   <div class="chart-card">
-    <div class="chart-head"><div><h3>Figura 29. Proyección t-SNE de los embeddings aprendidos de destinos.</h3></div></div>
+    <div class="chart-head"><div><h3>Figura 33. Proyección t-SNE de los embeddings aprendidos de destinos.</h3></div></div>
     <img src="assets/figuras/m3/fig6_embeddings_destinos_tsne.png" alt="Proyección t-SNE de embeddings por tipo de destino" style="width:100%; margin-top:12px;">
     <p class="table-note">
-      Figura 29. Proyección bidimensional (t-SNE) de los vectores finales de la torre de destino (\(n=200\) por categoría). Los 1.000 paquetes se agrupan en cinco clústeres separados correspondientes a Adventure, Beaches, City, Historical y Nature. Esto confirma que la red captura la estructura temática del portafolio y permite habilitar recomendaciones de productos sustitutos cuando un paquete tiene baja disponibilidad. Fuente: elaboración propia.
+      Figura 33. Proyección bidimensional (t-SNE) de los vectores finales de la torre de destino (\(n=200\) por categoría). Los 1.000 paquetes se agrupan en cinco clústeres separados correspondientes a Adventure, Beaches, City, Historical y Nature. Esto confirma que la red captura la estructura temática del portafolio y permite habilitar recomendaciones de productos sustitutos cuando un paquete tiene baja disponibilidad. Fuente: elaboración propia.
     </p>
   </div>
 
@@ -1550,7 +1730,7 @@
     0,9583, la cobertura es de 11,80 % (118 de los 1.000 destinos), los 10 destinos líderes
     acaparan el 43,53 % de todas las impresiones y los 50 primeros concentran el 88,75 %. Frente
     a la distribución histórica de reservas (Gini de 0,3832 y Top-10 con 3,20 %), el modelo
-    amplifica 2,5 veces la concentración (Figura 28).
+    amplifica 2,5 veces la concentración (Figura 32).
   </p>
   <p>
     <strong>Decisión operativa.</strong> Publicar las recomendaciones sin postprocesamiento
@@ -1619,7 +1799,69 @@
     <li><strong>Riesgos de implementación:</strong> un pronóstico que se queda corto deja pasajeros sin servicio, con más impacto en las rutas pequeñas, y puede sobrecargar a los conductores si se compensa con horas extra. Usar la plantilla calculada para recortar personal sin revisión humana afectaría el empleo; el modelo debe apoyar la decisión del jefe de planeación, no reemplazarla, y cumplir siempre la jornada máxima y el segundo conductor en recorridos largos.</li>
   </ul>
 
-  <h3 id="etica-m3">6.2 Recomendación de destinos</h3>
+  <h3 id="etica-m2">6.2 Clasificación de conducción distractiva</h3>
+  <ul>
+    <li>
+      <strong>Manejo de datos y privacidad de los conductores:</strong> es el
+      módulo con el dato más sensible de los tres, porque una cámara apuntada
+      al puesto de conducción capta de forma continua la cara y el cuerpo de
+      una persona identificable. En Colombia esas imágenes son datos
+      personales bajo la Ley 1581 de 2012, y el tratamiento debe limitarse a
+      lo necesario: procesar la imagen <strong>a bordo</strong>, no transmitir
+      ni almacenar video, y conservar únicamente el evento (clase,
+      probabilidad y marca de tiempo) con un plazo de retención definido. El
+      entrenamiento, además, se hizo con un conjunto público de terceros; una
+      flota real no puede reutilizar las imágenes de sus conductores para
+      reentrenar sin un permiso específico para ese fin.
+    </li>
+    <li>
+      <strong>Consentimiento:</strong> aquí el sujeto de los datos es un
+      <em>empleado</em>, y en una relación laboral el consentimiento no se da
+      en igualdad de condiciones: negarse puede costar el puesto. Por eso no
+      basta una cláusula en el contrato. El conductor debe saber qué se
+      captura, qué se infiere, quién lo ve y cuánto tiempo se guarda; debe
+      poder saber cuándo el sistema está activo; y las condiciones deberían
+      acordarse de forma colectiva con los conductores, no imponerse como un
+      anexo.
+    </li>
+    <li>
+      <strong>Uso disciplinario:</strong> el sistema se diseñó para
+      <em>prevenir</em> —la alerta va al propio conductor, en el momento—,
+      pero el mismo diseño contempla un registro opcional para el gestor de
+      flota, y ahí está el riesgo: que ese registro se use para sancionar. Con
+      40 falsas alarmas por cada 1000 imágenes y el ruido de etiquetado
+      detectado en la sección 4.9, sancionar a partir del registro sería
+      injusto. La regla debe ser explícita: el evento individual no es prueba
+      de conducta, cualquier medida sobre una persona exige revisión humana de
+      los casos de baja confianza (sección 4.8), y el uso punitivo además es
+      contraproducente, porque empuja al conductor a burlar la cámara y el
+      sistema pierde su propósito.
+    </li>
+    <li>
+      <strong>Sesgos del conjunto:</strong> el modelo se entrenó con imágenes
+      de Dhaka (Bangladés), con vehículos, tableros, vestimenta, iluminación y
+      posible conducción por la izquierda distintos a los de una flota
+      colombiana. Es esperable una caída de desempeño por cambio de dominio, y
+      esa caída no se reparte por igual entre conductores. A esto se suma lo
+      que mostró el Grad-CAM (sección 4.7): el modelo se apoya en la postura
+      —torso, manos, volante— y casi nunca en el teléfono, de modo que puede
+      estar usando atajos que no se transfieren y que penalicen posturas o
+      hábitos de manejo particulares.
+    </li>
+    <li>
+      <strong>Riesgos de implementación:</strong> el umbral es una decisión
+      ética, no solo técnica. Si se sube, el sistema deja pasar distracciones
+      reales (67 por cada 1000 con el umbral actual); si se baja, la alerta se
+      dispara tanto que el conductor deja de atenderla, y una alerta ignorada
+      no protege a nadie. Tampoco puede usarse como excusa para alargar
+      jornadas bajo el supuesto de que «la cámara vigila»: la alerta
+      complementa las medidas preventivas (descansos programados, bloqueo del
+      teléfono en marcha, campañas), no las sustituye. Antes de implementar
+      hace falta validar con un conjunto propio de la empresa.
+    </li>
+  </ul>
+
+  <h3 id="etica-m3">6.3 Recomendación de destinos</h3>
 <ul>
   <li>
     <strong>Privacidad:</strong> el dataset es sintético, pero un sistema real usaría
@@ -1680,6 +1922,12 @@
         <td>El MLP y la GRU quedaron con el mismo presupuesto de búsqueda bayesiana (30 intentos, mismos rangos y criterio) en un modelo global. Se justificó que el escalado lineal no altera la comparación con el ingenuo y el SARIMA.</td>
       </tr>
       <tr>
+        <td>2</td>
+        <td><em>«REEMPLAZAR POR EL PROMPT LITERAL»</em></td>
+        <td>Criterio para fijar el umbral de la política de alertas</td>
+        <td>La IA propuso minimizar las falsas alarmas sujeto a una sensibilidad de 0,90, criterio que en seguridad vial está invertido. Se cambió a «detectar al menos el 95 % de las distracciones y, entre esos umbrales, minimizar las falsas alarmas»: el umbral pasó de 0,935 a 0,82 y las distracciones no detectadas bajaron de 119 a 67 por cada 1000 (Hallazgo 3).</td>
+      </tr>
+      <tr>
   <td>3</td>
   <td>
     <em>«El score de popularidad y el de contenido en el cold-start están en escalas
@@ -1708,6 +1956,24 @@
     desvíos.
   </p>
   <p>
+    <strong>Impacto.</strong> En el Módulo 2 la IA no aportó el núcleo
+    metodológico: la partición sin fuga —agrupar casi-duplicados por
+    <em>dHash</em> con distancia de Hamming ≤ 3 y repartir grupos completos—
+    salió de auditar el conjunto de datos y de leer cómo lo habían construido
+    sus autores, no de un prompt. Donde sí pesó la IA fue en escribir y
+    depurar el código de entrenamiento, las figuras y el Grad-CAM, y en
+    acelerar la exploración de la rejilla de hiperparámetros. Su error más
+    costoso fue de criterio, no de sintaxis: propuso optimizar el umbral de
+    alerta en la dirección contraria al costo del error (Hallazgo 3), y se
+    detectó solo al traducir el umbral propuesto a su consecuencia operativa,
+    119 distracciones sin detectar por cada 1000. El segundo error fue de
+    entorno: generó código con un argumento de Matplotlib retirado en la
+    versión 3.9 (Hallazgo 4). La conclusión coincide con la de los otros dos
+    módulos: la IA acelera escribir y revisar, pero <strong>qué</strong> se
+    optimiza tiene que salir del costo del error del problema, y eso lo puso
+    el equipo.
+  </p>
+  <p>
   <strong>Impacto.</strong> En el Módulo 3 el uso de IA fue útil sobre todo para
   revisar código y detectar bugs sutiles. El caso más claro fue la alineación de
   columnas entre <code>user_features</code> e <code>item_features</code>: sin ese
@@ -1729,15 +1995,19 @@
     Las herramientas de IA producen errores que suenan convincentes. Esta
     sección documenta los casos en que una IA generó algo incorrecto,
     impreciso o subóptimo durante el trabajo, con la evidencia que lo
-    demuestra y la corrección aplicada. La Tabla 23 los resume.
+    demuestra y la corrección aplicada. En total se documentan cinco
+    hallazgos provenientes de los tres módulos y repartidos en cuatro
+    categorías: datos del mundo real, código, criterio de negocio, y entorno
+    y versiones de librerías. La Tabla 23 los resume.
   </p>
   <div class="table-wrap"><table><caption>Tabla 23. Resumen de hallazgos. Fuente: elaboración propia.</caption>
     <thead><tr><th>#</th><th>Módulo</th><th>Categoría</th><th>Error</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>1</td><td>Datos del mundo real</td><td>Código DIVIPOLA asignado al municipio equivocado</td></tr>
       <tr><td>2</td><td>1</td><td>Código</td><td>Fuga de información por ventanas que miran al futuro</td></tr>
-      <tr><td>3</td><td>3</td><td>Código</td><td>Selección de los destinos más populares con conteos en lugar de índices en el cold-start</td></tr>
-      <tr><td>4</td><td>3</td><td>Código</td><td>Incompatibilidades inexistentes entre <code>red_neuronal.py</code>, <code>main.py</code> y <code>comparar.py</code></td></tr>
+      <tr><td>3</td><td>2</td><td>Criterio de negocio</td><td>Umbral de alerta optimizado en la dirección contraria al costo del error</td></tr>
+      <tr><td>4</td><td>2</td><td>Entorno y versiones</td><td>Argumento <code>labels</code> de <code>boxplot</code>, eliminado en Matplotlib 3.9</td></tr>
+      <tr><td>5</td><td>3</td><td>Código</td><td>Incompatibilidades inexistentes entre <code>red_neuronal.py</code>, <code>main.py</code> y <code>comparar.py</code></td></tr>
     </tbody>
   </table></div>
 
@@ -1750,9 +2020,9 @@
         <em>«estoy desarrollando el caso de uso para la toma de un dataset [...] tengo registros de ejemplo que adjunte en el cuaderno, mi mision es desarrollar las tareas del modulo 1 pero para eso necesito comprender ciertas condiciones de la guia y el por que aparecen, ademas hay un problema con la pagina del gobierno pues tarda mucho en sus peticiones, ademas de filtrarlo directamente de la pagina que otras opciones tengo'?»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong> la Figura 30 muestra la parte relevante.
+        <strong>Respuesta de la IA:</strong> la Figura 34 muestra la parte relevante.
         <img src="assets/figuras/hallazgo1_rutas.png" alt="Captura del script descargar_rutas.py generado por la IA, con RUTAS = [(&quot;66001&quot;, &quot;66682&quot;)]" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Figura 30. Script <code>descargar_rutas.py</code> generado por la IA; en el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas». Fuente: captura de pantalla de la conversación con la IA.</span>
+        <span class="table-note">Figura 34. Script <code>descargar_rutas.py</code> generado por la IA; en el texto de la misma respuesta presentó este par como «Pereira → Dosquebradas». Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> el par 66001 → 66682 ya aparecía en la
@@ -1788,9 +2058,9 @@
         <em>«El script de la construccion de la base no tiene en cuenta los datos anomalos o faltantes, ayudame a tenerlos en cuenta para la generacion de la base de conocimiento»</em>
       </li>
       <li>
-        <strong>Respuesta de la IA:</strong> la Figura 31 muestra la parte relevante.
+        <strong>Respuesta de la IA:</strong> la Figura 35 muestra la parte relevante.
         <img src="assets/figuras/hallazgo2_imputacion.png" alt="Captura de la respuesta de la IA: al inicio de una serie, donde no hay semanas previas, uso las 4 siguientes" style="width: 100%; max-width: 900px; margin: 10px 0 4px; display: block; border-radius: 8px;">
-        <span class="table-note">Figura 31. Respuesta de la IA sobre la imputación de faltantes; la detección de picos y caídas extremas usaba también las 4 semanas siguientes. Fuente: captura de pantalla de la conversación con la IA.</span>
+        <span class="table-note">Figura 35. Respuesta de la IA sobre la imputación de faltantes; la detección de picos y caídas extremas usaba también las 4 semanas siguientes. Fuente: captura de pantalla de la conversación con la IA.</span>
       </li>
       <li>
         <strong>Sospecha:</strong> tanto la imputación
@@ -1826,59 +2096,99 @@
 
   
 <article class="info-card" style="margin: 21px 0;">
-  <h3 id="hallazgo-3">Hallazgo 3. Error al identificar los destinos más populares en la evaluación de cold-start</h3>
-  <p><span class="pill mixed">Módulo 3</span> <span class="pill low">Código</span></p>
+  <h3 id="hallazgo-3">Hallazgo 3. Umbral de alerta optimizado en la dirección contraria al costo del error</h3>
+  <p><span class="pill mixed">Módulo 2</span> <span class="pill low">Criterio de negocio</span></p>
   <ol>
     <li>
       <strong>Prompt:</strong>
-      <em>«Revisa el código de evaluación del proyecto e identifica posibles errores en la implementación de los escenarios de cold-start y en el cálculo de las métricas».</em>
+      <em>«REEMPLAZAR POR EL PROMPT LITERAL»</em>
     </li>
     <li>
-      <strong>Respuesta de la IA:</strong> Claude señaló que en la función
-      <code>simular_cold_start_popularidad</code>, del archivo
-      <code>evaluacion.py</code>, se estaban utilizando directamente los
-      primeros elementos de <code>ranking_pop</code> como identificadores
-      de destinos, aunque esa variable contenía conteos de popularidad.
-      Por tanto, el código no seleccionaba necesariamente los destinos
-      más populares.
+      <strong>Respuesta de la IA:</strong> propuso elegir el umbral que
+      <em>minimizara las falsas alarmas</em> sujeto a mantener una
+      sensibilidad en validación de al menos 0,90, y lo presentó como el
+      compromiso habitual para no saturar al conductor con avisos.
     </li>
     <li>
-      <strong>Sospecha:</strong> si <code>ranking_pop</code> almacena la
-      cantidad de interacciones de cada destino, tomar
-      <code>ranking_pop[:k]</code> no equivale a seleccionar los
-      identificadores de los destinos con mayor popularidad. Se estarían
-      confundiendo las posiciones del vector con los valores de los
-      conteos.
+      <strong>Sospecha:</strong> ese criterio optimiza la comodidad del
+      conductor, no la seguridad. En un sistema de seguridad vial el error
+      costoso es el <strong>falso negativo</strong> —una distracción que pasa
+      inadvertida—, no la falsa alarma, de modo que el objetivo y la
+      restricción estaban intercambiados.
     </li>
     <li>
-      <strong>Evidencia:</strong> la implementación señalada utiliza
-      <code>ranking_pop[:k]</code> para construir las recomendaciones.
-      Sin embargo, cuando la variable contiene conteos por destino,
-      primero se deben ordenar sus posiciones de mayor a menor frecuencia.
-      La selección correcta se obtiene mediante
-      <code>np.argsort(-ranking_pop)[:k]</code>.
+      <strong>Evidencia:</strong> el umbral que arrojaba ese criterio era
+      0,935, y con él quedaban <strong>119 distracciones no detectadas por
+      cada 1000 imágenes</strong> de prueba. Es decir, compraba menos
+      molestias al precio de dejar pasar casi el doble de los eventos que el
+      sistema existe para detectar.
     </li>
     <li>
-      <strong>Corrección:</strong> se debe reemplazar la selección directa
-      por:
-      <pre><code>top_items = np.argsort(-ranking_pop)[:k]</code></pre>
-      De esta manera, se obtienen los índices de los destinos con mayores
-      conteos de interacciones. Después de aplicar el cambio, es necesario
-      volver a ejecutar la evaluación para comprobar sus efectos sobre
-      las métricas.
+      <strong>Corrección:</strong> se invirtió el criterio a «detectar al
+      menos el 95 % de las distracciones y, entre los umbrales que cumplen
+      esa condición, minimizar las falsas alarmas». El umbral resultante es
+      <strong>0,82</strong>, con 67 distracciones no detectadas y 40 falsas
+      alarmas por cada 1000 imágenes (sección 4.8). El valor quedó
+      parametrizado en <code>config.yaml</code> (<code>alertas.umbral</code> y
+      <code>alertas.objetivo_recall</code>), de modo que la empresa pueda
+      moverlo según su tolerancia al riesgo.
     </li>
     <li>
-      <strong>Lección:</strong> es importante distinguir entre los valores
-      de una variable y las posiciones que ocupan dentro de un vector.
-      Un error de este tipo puede hacer que un método de recomendación
-      parezca funcionar, aunque realmente esté seleccionando destinos
-      incorrectos.
+      <strong>Lección:</strong> la métrica que se optimiza debe derivarse del
+      costo del error en el dominio, no de la conveniencia matemática ni de
+      la convención más frecuente. La IA propuso el compromiso «estándar»
+      sin preguntar cuál de los dos errores duele más en este problema.
     </li>
   </ol>
 </article>
 
 <article class="info-card" style="margin: 21px 0;">
-  <h3 id="hallazgo-4">Hallazgo 4. Afirmación incorrecta sobre incompatibilidades entre módulos de la red neuronal</h3>
+  <h3 id="hallazgo-4">Hallazgo 4. Uso de un argumento de Matplotlib eliminado en la versión 3.9</h3>
+  <p><span class="pill mixed">Módulo 2</span> <span class="pill low">Entorno y versiones</span></p>
+  <ol>
+    <li>
+      <strong>Prompt:</strong>
+      <em>«REEMPLAZAR POR EL PROMPT LITERAL»</em>
+    </li>
+    <li>
+      <strong>Respuesta de la IA:</strong> entregó el código de la figura de
+      dispersión entre semillas construyendo las cajas con
+      <code>ax.boxplot(datos, labels=nombres)</code>, es decir, pasando las
+      etiquetas de los modelos mediante el argumento <code>labels</code>.
+    </li>
+    <li>
+      <strong>Sospecha:</strong> el código no se ejecutó: falló de inmediato
+      con <code>TypeError: boxplot() got an unexpected keyword argument
+      'labels'</code>. Como la llamada es sintácticamente correcta en la
+      documentación más difundida, el problema apuntaba a la versión de la
+      librería y no a la lógica.
+    </li>
+    <li>
+      <strong>Evidencia:</strong> el argumento <code>labels</code> de
+      <code>Axes.boxplot</code> quedó obsoleto y fue retirado en Matplotlib
+      3.9, donde se sustituyó por <code>tick_labels</code>. El entorno del
+      repositorio fija una versión posterior a ese cambio, por lo que la
+      llamada generada nunca habría funcionado aquí, aunque sí lo haría en
+      instalaciones antiguas.
+    </li>
+    <li>
+      <strong>Corrección:</strong> se eliminó el argumento y las etiquetas se
+      fijan explícitamente con <code>ax.set_xticklabels(nombres)</code>, que
+      es estable entre versiones. La figura de la sección 4.6 se regeneró con
+      el entorno declarado en <code>requirements.txt</code>.
+    </li>
+    <li>
+      <strong>Lección:</strong> el código generado por IA asume versiones de
+      librerías que no necesariamente coinciden con el entorno del proyecto,
+      y el error aparece como un fallo de sintaxis que no lo es. Conviene
+      ejecutar siempre antes de confiar, y fijar las versiones del entorno
+      para que el fallo sea reproducible.
+    </li>
+  </ol>
+</article>
+
+<article class="info-card" style="margin: 21px 0;">
+  <h3 id="hallazgo-5">Hallazgo 5. Afirmación incorrecta sobre incompatibilidades entre módulos de la red neuronal</h3>
   <p><span class="pill mixed">Módulo 3</span> <span class="pill low">Código</span></p>
   <ol>
     <li>
@@ -1920,12 +2230,16 @@ def evaluar_nn(...):
       la función <code>evaluar_nn</code> existe.
     </li>
     <li>
-      <strong>Corrección:</strong> se descartan esas tres afirmaciones
-      como errores comprobados para la versión del archivo revisada.
-      Para determinar si existe algún problema real de integración,
-      todavía es necesario contrastar las llamadas realizadas desde
-      <code>main.py</code> y <code>comparar.py</code> con las firmas
-      completas de las funciones y ejecutar el flujo del proyecto.
+      <strong>Corrección:</strong> se descartaron las tres afirmaciones por
+      contradecir el código fuente. Para cerrar el hallazgo no bastaba con la
+      lectura, así que se contrastaron las llamadas hechas desde
+      <code>main.py</code> y <code>comparar.py</code> contra las firmas
+      completas de las funciones y se ejecutó el flujo del módulo de extremo a
+      extremo (<code>python main.py --pasos todo</code>), que completó sin
+      errores de integración y regeneró los modelos y las métricas. Se
+      concluye que <strong>ninguna de las tres incompatibilidades existía</strong>:
+      no hubo nada que corregir en el código, solo que descartar el
+      diagnóstico.
     </li>
     <li>
       <strong>Lección:</strong> una revisión de código asistida por IA
@@ -1979,6 +2293,9 @@ def evaluar_nn(...):
   <p class="section-kicker">10. Referencias</p>
   <h2>Referencias</h2>
   <ul class="references">
+    <li>Afridi, A. S., Kafy, A., Moon, N. N., &amp; Shakil, M. S. (2024). <em>Multi-Class Driver Behavior Image Dataset</em> (V1) [Conjunto de datos]. Mendeley Data. https://doi.org/10.17632/mzb4b6dff3.1</li>
+    <li>Afridi, A. S., Kafy, A., Moon, N. N., &amp; Shakil, M. S. (2025). A multi-class driver behavior dataset for real-time detection and road safety enhancement. <em>Data in Brief</em>, 111529. https://doi.org/10.1016/j.dib.2025.111529</li>
+    <li>Agencia Nacional de Seguridad Vial. (s.f.). <em>Observatorio Nacional de Seguridad Vial: estadísticas de siniestralidad</em> [Conjunto de datos]. https://www.ansv.gov.co/es/observatorio/estadisticas</li>
     <li>Akiba, T., Sano, S., Yanase, T., Ohta, T., &amp; Koyama, M. (2019). Optuna: A next-generation hyperparameter optimization framework. En <em>Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining</em> (pp. 2623–2631). ACM. https://doi.org/10.1145/3292500.3330701</li>
     <li>Angelopoulos, A. N., &amp; Bates, S. (2023). Conformal prediction: A gentle introduction. <em>Foundations and Trends in Machine Learning, 16</em>(4), 494–591. https://doi.org/10.1561/2200000101</li>
     <li>Bandara, K., Hyndman, R. J., &amp; Bergmeir, C. (2021). <em>MSTL: A seasonal-trend decomposition algorithm for time series with multiple seasonal patterns</em> [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2107.13462</li>
@@ -1988,18 +2305,21 @@ def evaluar_nn(...):
     <li>Congreso de la República de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se dictan otras disposiciones</em>. https://funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</li>
     <li>Departamento Administrativo Nacional de Estadística. (s.f.). <em>DIVIPOLA: Códigos municipios</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/gdxc-w37w</li>
     <li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. https://www.deeplearningbook.org/</li>
+    <li>He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep residual learning for image recognition. En <em>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition</em> (pp. 770–778). IEEE. https://doi.org/10.1109/CVPR.2016.90</li>
     <li>Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3.ª ed.). OTexts. https://otexts.com/fpp3/</li>
+    <li>Johns Hopkins International Injury Research Unit. (2024). <em>Evidence synthesis on interventions to reduce distracted driving</em> [BIGRS Rapid Response]. Johns Hopkins Bloomberg School of Public Health. https://publichealth.jhu.edu/sites/default/files/2024-03/bigrsrapid-responseevidence-synthesis-impact-of-distracted-driving_0.pdf</li>
     <li>Kingma, D. P., &amp; Ba, J. (2015). Adam: A method for stochastic optimization. En <em>3rd International Conference on Learning Representations</em>. https://doi.org/10.48550/arXiv.1412.6980</li>
     <li>Koenker, R., &amp; Bassett, G. (1978). Regression quantiles. <em>Econometrica, 46</em>(1), 33–50. https://doi.org/10.2307/1913643</li>
     <li>Loshchilov, I., &amp; Hutter, F. (2019). Decoupled weight decay regularization. En <em>7th International Conference on Learning Representations</em>. https://doi.org/10.48550/arXiv.1711.05101</li>
+    <li>Mehra, A. (2024). Travel Recommendation Dataset [India Travel Recommender System Dataset]. Kaggle. https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset</li>  
     <li>Ministerio de Transporte. (2013). <em>Resolución 315 de 2013, por la cual se adoptan unas medidas para garantizar la seguridad en el transporte público terrestre automotor y se dictan otras disposiciones</em>. https://normativa.colpensiones.gov.co/compilacion/docs/resolucion_mintransporte_0315_2013.htm</li>
     <li>Presidencia de la República de Colombia. (1950). <em>Código Sustantivo del Trabajo</em> [Decreto Ley 2663 de 1950]. http://www.secretariasenado.gov.co/senado/basedoc/codigo_sustantivo_trabajo.html</li>
     <li>Presidencia de la República de Colombia. (2007). <em>Decreto 1373 de 2007, por el cual se establece una semana de receso estudiantil</em>. https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=23889</li>
     <li>Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. En <em>Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence</em> (pp. 452–461). AUAI Press. https://proceedings.mlr.press/r7/rendle09a.html</li>
     <li>Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>(6088), 533–536. https://doi.org/10.1038/323533a0</li>
+    <li>Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., &amp; Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. En <em>Proceedings of the IEEE International Conference on Computer Vision</em> (pp. 618–626). IEEE. https://doi.org/10.1109/ICCV.2017.74</li>
     <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research, 15</em>(56), 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html</li>
     <li>Superintendencia de Transporte. (s.f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6</li>
-    <li>Mehra, A. (2024). Travel Recommendation Dataset [India Travel Recommender System Dataset]. Kaggle. https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset</li>  
   </ul>
 </section>
     </div>
