@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="../blog-2/assets/css/responsive.css">
   <link rel="stylesheet" href="../blog-2/assets/css/print.css">
   <style>
-    .pendiente { color: #d32f2f; font-weight: 700; font-size: 1.12em; }
     /* Los botones de la barra del encabezado se alinean arriba (anula el margin-top
        que components.css da a dos <details> seguidos). */
     .hero-actions details + details { margin-top: 0; }
@@ -1273,8 +1272,8 @@
     sobreajuste leve que la parada temprana y el <em>dropout</em> contienen.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 19. Curvas de aprendizaje (pérdida de entrenamiento y validación por época) de la ResNet18 con ajuste fino (arriba) y de la CNN desde cero (abajo).</h3></div></div>
-    <img src="assets/figuras/m2/m2_curvas_resnet18.png" alt="Curvas de pérdida de entrenamiento y validación de la ResNet18 con ajuste fino" style="width:100%;display:block;">
-    <img src="assets/figuras/m2/m2_curvas_cnn_scratch.png" alt="Curvas de pérdida de entrenamiento y validación de la CNN entrenada desde cero" style="width:100%;display:block;margin-top:10px;">
+    <img src="https://raw.githubusercontent.com/Anarragan/RNA-Trabajo3-Series-de-tiempo-imagenes-recomendacion/main/Modulo_2/figuras/m2_curvas_resnet18.png" alt="Curvas de pérdida de entrenamiento y validación de la ResNet18 con ajuste fino" style="width:100%;display:block;">
+    <img src="https://raw.githubusercontent.com/Anarragan/RNA-Trabajo3-Series-de-tiempo-imagenes-recomendacion/main/Modulo_2/figuras/m2_curvas_cnn_scratch.png" alt="Curvas de pérdida de entrenamiento y validación de la CNN entrenada desde cero" style="width:100%;display:block;margin-top:10px;">
     <p class="table-note">Fuente: elaboración propia.</p></div>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 20. Dispersión del F1 macro en prueba entre las 30 semillas.</h3></div></div>
     <img src="assets/figuras/m2/m2_boxplots_semillas.png" alt="Boxplots del F1 por semilla para las dos redes" style="width:100%;display:block;">
@@ -1300,7 +1299,7 @@
     diez aciertos y los diez errores de mayor confianza en prueba.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 22. Los diez aciertos de mayor confianza en prueba (ResNet18, semilla 42).</h3></div></div>
-    <img src="assets/figuras/m2/m2_aciertos.png" alt="Diez imágenes clasificadas correctamente con la etiqueta real y la predicha" style="width:100%;display:block;">
+    <img src="https://raw.githubusercontent.com/Anarragan/RNA-Trabajo3-Series-de-tiempo-imagenes-recomendacion/main/Modulo_2/figuras/m2_aciertos.png" alt="Diez imágenes clasificadas correctamente con la etiqueta real y la predicha" style="width:100%;display:block;">
     <p class="table-note">Fuente: elaboración propia sobre imágenes del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
   <p>
     Los aciertos más seguros se concentran en <em>girando</em> (seis de diez) y en <em>conducción
@@ -1309,7 +1308,7 @@
     planteada en la sección 4.2.
   </p>
   <div class="chart-card"><div class="chart-head"><div><h3>Figura 23. Los diez errores de mayor confianza en prueba (ResNet18, semilla 42).</h3></div></div>
-    <img src="assets/figuras/m2/m2_errores.png" alt="Diez imágenes mal clasificadas con la etiqueta real y la predicha" style="width:100%;display:block;">
+    <img src="https://raw.githubusercontent.com/Anarragan/RNA-Trabajo3-Series-de-tiempo-imagenes-recomendacion/main/Modulo_2/figuras/m2_errores.png" alt="Diez imágenes mal clasificadas con la etiqueta real y la predicha" style="width:100%;display:block;">
     <p class="table-note">Fuente: elaboración propia sobre imágenes del <em>Multi-Class Driver Behavior Image Dataset</em> (Afridi et al., 2024).</p></div>
   <p>
     Los errores se reparten en dos grupos, y ninguno es casual. <strong>Cinco de los diez</strong> son
@@ -1368,9 +1367,11 @@
     de la mitad de las semillas se cortan en las primeras épocas por el criterio de parada sobre una
     pérdida de validación inestable. Segundo, en los tres modelos la validación supera a la prueba unos
     5 puntos, lo que apunta a que la agrupación por <em>dHash</em> (Hamming ≤ 3) no separa todos los
-    casi-duplicados; una verificación con <em>embeddings</em> quedó pendiente. Tercero, varios de los
-    «errores» más seguros corresponden a <strong>etiquetas dudosas</strong> (la misma escena repetida),
-    lo que sugiere ruido de etiquetado en el dataset.
+    casi-duplicados: la auditoría detecta pares hasta Hamming ≤ 6, de modo que los que están a distancia
+    4–6 pueden seguir cruzando particiones. Es el límite del método elegido, y una verificación con
+    <em>embeddings</em> de una red preentrenada sería un criterio más estricto para cerrarlo. Tercero,
+    varios de los «errores» más seguros corresponden a <strong>etiquetas dudosas</strong> (la misma
+    escena repetida), lo que sugiere ruido de etiquetado en el dataset.
   </p>
 </section>
 
@@ -1959,7 +1960,7 @@
     <strong>Impacto.</strong> En el Módulo 2 la IA no aportó el núcleo
     metodológico: la partición sin fuga —agrupar casi-duplicados por
     <em>dHash</em> con distancia de Hamming ≤ 3 y repartir grupos completos—
-    salió de auditar el conjunto de datos y de leer cómo lo habíamos construido, no de un prompt. Donde sí pesó la IA fue en escribir y
+    salió de auditar el conjunto de datos y de leer cómo lo construyeron sus autores, no de un prompt. Donde sí pesó la IA fue en escribir y
     depurar el código de entrenamiento, las figuras y el Grad-CAM, y en
     acelerar la exploración de la rejilla de hiperparámetros. Su error más
     costoso fue de criterio, no de sintaxis: propuso optimizar el umbral de
